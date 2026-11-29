@@ -144,18 +144,19 @@ class TicketRepository_DataJpaTest
     class SelectTicketCountsByPassenger_Test {
 
         /**
-         * Saves three tickets of one passenger and one of another, and asserts that the two
-         * passengers are selected with their counts, the most first, as the exercise sorts.
+         * Saves three tickets of one passenger, each in a booking of its own (a booking holds one
+         * ticket a passenger each way, {@code UNIQUE (book_ref, passenger_id, outbound)}), and one
+         * of another, and asserts that the two passengers are selected with their counts, the most
+         * first, as the exercise sorts.
          */
         @Test
         void __() {
-            final var booking = fixtures().booking();
             final var three = randomPassengerId();
             final var one = randomPassengerId();
             for (int i = 0; i < 3; i++) {
-                saveTicket(booking, three, "Three");
+                saveTicket(fixtures().booking(), three, "Three");
             }
-            saveTicket(booking, one, "One");
+            saveTicket(fixtures().booking(), one, "One");
             final var page = repositoryInstance().selectTicketCountsByPassenger(Pageable.unpaged());
             assertThat(page.getContent())
                     .extracting(column("passengerId", String.class),

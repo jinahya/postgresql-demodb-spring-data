@@ -49,7 +49,7 @@ class BookingRepository_DataJpaTest
      */
     private Booking saveBooking(final OffsetDateTime bookDate, final String totalAmount) {
         final var booking = fixtures().booking();
-        booking.setBookDate(bookDate);
+        booking.setBookDate(bookDate.toInstant());
         booking.setTotalAmount(new BigDecimal(totalAmount));
         return booking;
     }
@@ -79,8 +79,8 @@ class BookingRepository_DataJpaTest
     /**
      * Tests
      * {@link
-     * BookingRepository#findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(OffsetDateTime,
-     * OffsetDateTime)} ({@code DEMODB_BOOKINGS_B_01}).
+     * BookingRepository#findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(OffsetDateTime.toInstant(),
+     * OffsetDateTime.toInstant())} ({@code DEMODB_BOOKINGS_B_01}).
      */
     @Nested
     class FindAllByBookDateBetween_Test {
@@ -92,7 +92,7 @@ class BookingRepository_DataJpaTest
         void _Empty_Unknown() {
             final var found =
                     repositoryInstance().findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
-                            MINUTE, MINUTE.plusMinutes(1L));
+                            MINUTE.toInstant(), MINUTE.plusMinutes(1L).toInstant());
             assertThat(found).isEmpty();
         }
 
@@ -109,7 +109,7 @@ class BookingRepository_DataJpaTest
             final var next = saveBooking(MINUTE.plusMinutes(1L), "400.00");
             final var found =
                     repositoryInstance().findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
-                            MINUTE, MINUTE.plusMinutes(1L));
+                            MINUTE.toInstant(), MINUTE.plusMinutes(1L).toInstant());
             assertThat(found)
                     .containsExactly(first, second, third)
                     .doesNotContain(next);
@@ -127,11 +127,11 @@ class BookingRepository_DataJpaTest
             final var repository = repositoryInstance();
             assertThatThrownBy(
                     () -> repository.findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
-                            null, MINUTE))
+                            null, MINUTE.toInstant()))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(
                     () -> repository.findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
-                            MINUTE, null))
+                            MINUTE.toInstant(), null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }

@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSeat;
 import com.github.jinahya.postgresql.demodb.persistence.Flight;
 import com.github.jinahya.postgresql.demodb.persistence.Segment;
 import com.github.jinahya.postgresql.demodb.persistence.SegmentId;
@@ -54,7 +55,7 @@ class SegmentRepository_DataJpaTest
                                 final String fareConditions,
                                 final String price) {
         final var segment = fixtures().segment(ticket, flight);
-        segment.setFareConditions(fareConditions);
+        segment.setFareConditions(MappedSeat.FareConditions.valueOfColumnValue(fareConditions));
         segment.setPrice(new BigDecimal(price));
         return segment;
     }
@@ -82,7 +83,7 @@ class SegmentRepository_DataJpaTest
     // ----------------------------------------------------------------------------------------------------- exercises
 
     /**
-     * Tests {@link SegmentRepository#findAllByTicketNoOrderByFlightIdAsc(String)}
+     * Tests {@link SegmentRepository#findAllByIdTicketNoOrderByIdFlightIdAsc(String)}
      * ({@code DEMODB_SEGMENTS_B_01}).
      */
     @Nested
@@ -93,7 +94,7 @@ class SegmentRepository_DataJpaTest
          */
         @Test
         void _Empty_Unknown() {
-            final var found = repositoryInstance().findAllByTicketNoOrderByFlightIdAsc(
+            final var found = repositoryInstance().findAllByIdTicketNoOrderByIdFlightIdAsc(
                     fixtures().ticket().getTicketNo());
             assertThat(found).isEmpty();
         }
@@ -112,7 +113,7 @@ class SegmentRepository_DataJpaTest
             final var onEarlier = fixtures().segment(ticket, earlier);
             final var other = fixtures().segment(fixtures().ticket(), earlier);
             final var found =
-                    repositoryInstance().findAllByTicketNoOrderByFlightIdAsc(ticket.getTicketNo());
+                    repositoryInstance().findAllByIdTicketNoOrderByIdFlightIdAsc(ticket.getTicketNo());
             assertThat(found)
                     .containsExactly(onEarlier, onLater)
                     .doesNotContain(other)
@@ -127,7 +128,7 @@ class SegmentRepository_DataJpaTest
         @Test
         @SuppressWarnings({"DataFlowIssue", "NullAway"})
         void _IllegalArgumentException_NullTicketNo() {
-            assertThatThrownBy(() -> repositoryInstance().findAllByTicketNoOrderByFlightIdAsc(null))
+            assertThatThrownBy(() -> repositoryInstance().findAllByIdTicketNoOrderByIdFlightIdAsc(null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }
@@ -153,7 +154,8 @@ class SegmentRepository_DataJpaTest
             final var page =
                     repositoryInstance().selectPriceStatisticsByFareConditions(Pageable.unpaged());
             assertThat(page.getContent())
-                    .extracting(column("fareConditions", String.class))
+                    .extracting(column("fareConditions", MappedSeat.FareConditions.class)
+                                    .andThen(MappedSeat.FareConditions::columnValue))
                     .containsExactly("Business", "Economy");
             assertThat(page.getContent())
                     .satisfiesExactly(

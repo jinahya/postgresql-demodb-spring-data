@@ -1,12 +1,12 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import java.time.Instant;
 import com.github.jinahya.postgresql.demodb.persistence.Timetable;
 import com.github.jinahya.postgresql.demodb.persistence.Timetable_;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.time.OffsetDateTime;
 import java.util.List;
 
 /**
@@ -51,7 +51,7 @@ public interface TimetableRepository
      *         {@code [from, to)}, by scheduled departure; empty if there is none.
      */
     List<Timetable> findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-            String departureAirport, OffsetDateTime from, OffsetDateTime to);
+            String departureAirport, Instant from, Instant to);
 
     /**
      * Counts the flights scheduled to depart on another day in their airport's local time than in

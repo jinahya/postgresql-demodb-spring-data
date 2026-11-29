@@ -1,9 +1,11 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import java.time.ZoneOffset;
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedRoute;
+import com.github.jinahya.postgresql.demodb.persistence.__Entity_TestUtils;
 import com.github.jinahya.postgresql.demodb.persistence.AirportData;
 import com.github.jinahya.postgresql.demodb.persistence.Route;
 import com.github.jinahya.postgresql.demodb.persistence.RouteId;
-import com.github.jinahya.postgresql.demodb.persistence.Route_;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageRequest;
@@ -34,10 +36,10 @@ class RouteRepository_DataJpaTest
         extends _Repository_DataJpaTest<RouteRepository, Route, RouteId> {
 
     /**
-     * A sort by validity; by the attribute's name, since the metamodel's {@code Route_.validity} is
-     * filled in only once the context is up, after this class is loaded.
+     * A sort by validity; by the attribute's path, {@code id.validity}, since the validity is a part
+     * of the embedded id.
      */
-    private static final Sort BY_VALIDITY = Sort.by(Sort.Direction.ASC, Route_.VALIDITY);
+    private static final Sort BY_VALIDITY = Sort.by(Sort.Direction.ASC, MappedRoute.ATTRIBUTE_PATH_ID_VALIDITY);
 
     /**
      * Creates a new instance.
@@ -58,17 +60,6 @@ class RouteRepository_DataJpaTest
     }
 
     /**
-     * Returns the validity text of the specified month, as the randomizers write it.
-     *
-     * @param month the month.
-     * @return a {@code tstzrange} literal of {@code month}.
-     */
-    private static String validityOf(final YearMonth month) {
-        return "[" + month.atDay(1) + " 00:00:00+00," + month.plusMonths(1).atDay(1) +
-               " 00:00:00+00)";
-    }
-
-    /**
      * Saves a randomized route of the specified number, valid in the specified month, from the
      * specified airport.
      *
@@ -80,12 +71,10 @@ class RouteRepository_DataJpaTest
     private Route saveRoute(final String routeNo, final YearMonth month,
                             final AirportData departure) {
         final var route = _Repository_DataJpaTest_Fixtures.randomized(Route.class);
-        route.setRouteNo(routeNo);
-        route.setValidity(validityOf(month));
-        route.setId(RouteId.of(routeNo, validityOf(month)));
-        route.setDepartureAirportData(departure);
-        route.setArrivalAirportData(fixtures().airportData());
-        route.setAirplaneData(fixtures().airplaneData());
+        route.setId(RouteId.of(routeNo, month.atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant(),
+                               month.plusMonths(1L).atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant()));
+        __Entity_TestUtils.setAssociations(route, departure, fixtures().airportData(),
+                                           fixtures().airplaneData());
         return repositoryInstance().save(route);
     }
 
@@ -112,7 +101,7 @@ class RouteRepository_DataJpaTest
     // ----------------------------------------------------------------------------------------------------- exercises
 
     /**
-     * Tests {@link RouteRepository#findAllByDepartureAirportOrderByRouteNoAscValidityAsc(String)}
+     * Tests {@link RouteRepository#findAllByDepartureAirportOrderByIdRouteNoAscIdValidityAsc(String)}
      * ({@code DEMODB_ROUTES_B_01}).
      */
     @Nested
@@ -124,7 +113,7 @@ class RouteRepository_DataJpaTest
         @Test
         void _Empty_Unknown() {
             final var found =
-                    repositoryInstance().findAllByDepartureAirportOrderByRouteNoAscValidityAsc(
+                    repositoryInstance().findAllByDepartureAirportOrderByIdRouteNoAscIdValidityAsc(
                             fixtures().airportData().getAirportCode());
             assertThat(found).isEmpty();
         }
@@ -148,7 +137,7 @@ class RouteRepository_DataJpaTest
             final var lowerNovember = saveRoute(lower, november, departure);
             final var other = saveRoute(randomRouteNo(), november, fixtures().airportData());
             final var found =
-                    repositoryInstance().findAllByDepartureAirportOrderByRouteNoAscValidityAsc(
+                    repositoryInstance().findAllByDepartureAirportOrderByIdRouteNoAscIdValidityAsc(
                             departure.getAirportCode());
             assertThat(found)
                     .containsExactly(lowerNovember, lowerDecember, higherNovember)
@@ -165,7 +154,7 @@ class RouteRepository_DataJpaTest
         @SuppressWarnings({"DataFlowIssue", "NullAway"})
         void _IllegalArgumentException_NullDepartureAirport() {
             assertThatThrownBy(
-                    () -> repositoryInstance().findAllByDepartureAirportOrderByRouteNoAscValidityAsc(
+                    () -> repositoryInstance().findAllByDepartureAirportOrderByIdRouteNoAscIdValidityAsc(
                             null))
                     .isInstanceOf(IllegalArgumentException.class);
         }

@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSeat;
 import com.github.jinahya.postgresql.demodb.persistence.Segment;
 import com.github.jinahya.postgresql.demodb.persistence.SegmentId;
 import org.junit.jupiter.api.Nested;
@@ -41,7 +42,7 @@ class SegmentRepository_SpringBootIT
     // ----------------------------------------------------------------------------------------------------- exercises
 
     /**
-     * Tests {@link SegmentRepository#findAllByTicketNoOrderByFlightIdAsc(String)}
+     * Tests {@link SegmentRepository#findAllByIdTicketNoOrderByIdFlightIdAsc(String)}
      * ({@code DEMODB_SEGMENTS_B_01}).
      */
     @Nested
@@ -54,7 +55,7 @@ class SegmentRepository_SpringBootIT
         @Test
         void __Exercise() {
             final var found =
-                    repositoryInstance().findAllByTicketNoOrderByFlightIdAsc("0005432000000");
+                    repositoryInstance().findAllByIdTicketNoOrderByIdFlightIdAsc("0005432000000");
             assertThat(found)
                     .extracting(Segment::getFlightId, Segment::getFareConditions)
                     .containsExactly(tuple(108, "Economy"));
@@ -69,7 +70,7 @@ class SegmentRepository_SpringBootIT
         @ValueSource(strings = {"0005432000000", "0005434564147", "0005434564152"})
         @ParameterizedTest
         void __(final String ticketNo) {
-            final var found = repositoryInstance().findAllByTicketNoOrderByFlightIdAsc(ticketNo);
+            final var found = repositoryInstance().findAllByIdTicketNoOrderByIdFlightIdAsc(ticketNo);
             assertThat(found)
                     .isNotEmpty()
                     .allSatisfy(s -> assertThat(s.getTicketNo()).isEqualTo(ticketNo))
@@ -82,7 +83,7 @@ class SegmentRepository_SpringBootIT
         @Test
         @SuppressWarnings({"DataFlowIssue", "NullAway"})
         void _IllegalArgumentException_NullTicketNo() {
-            assertThatThrownBy(() -> repositoryInstance().findAllByTicketNoOrderByFlightIdAsc(null))
+            assertThatThrownBy(() -> repositoryInstance().findAllByIdTicketNoOrderByIdFlightIdAsc(null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }
@@ -104,7 +105,8 @@ class SegmentRepository_SpringBootIT
             final var page =
                     repositoryInstance().selectPriceStatisticsByFareConditions(Pageable.unpaged());
             assertThat(page.getContent())
-                    .extracting(column("fareConditions", String.class))
+                    .extracting(column("fareConditions", MappedSeat.FareConditions.class)
+                                    .andThen(MappedSeat.FareConditions::columnValue))
                     .containsExactly("Business", "Comfort", "Economy");
             assertThat(page.getContent())
                     .satisfiesExactly(
@@ -170,7 +172,8 @@ class SegmentRepository_SpringBootIT
             final var page1 = repositoryInstance().selectPriceStatisticsByFareConditions(
                     page0.nextPageable());
             assertThat(page1.getContent())
-                    .extracting(column("fareConditions", String.class))
+                    .extracting(column("fareConditions", MappedSeat.FareConditions.class)
+                                    .andThen(MappedSeat.FareConditions::columnValue))
                     .containsExactly("Economy");
             assertThat(page1.hasNext()).isFalse();
         }

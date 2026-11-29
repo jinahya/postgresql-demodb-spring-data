@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import java.time.ZoneId;
 import com.github.jinahya.postgresql.demodb.persistence.AirportData;
 import com.github.jinahya.postgresql.demodb.persistence.AirportData_;
 import jakarta.persistence.Tuple;
@@ -45,7 +46,7 @@ public interface AirportDataRepository
      *                 be {@code null}.
      * @return a list of the airports in {@code timezone}, by code; empty if there is none.
      */
-    List<AirportData> findAllByTimezoneOrderByAirportCodeAsc(String timezone);
+    List<AirportData> findAllByTimezoneOrderByAirportCodeAsc(ZoneId timezone);
 
     /**
      * Selects the time zones with how many airports each has, the most first

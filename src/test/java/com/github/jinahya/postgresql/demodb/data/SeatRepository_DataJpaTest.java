@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSeat;
 import com.github.jinahya.postgresql.demodb.persistence.AirplaneData;
 import com.github.jinahya.postgresql.demodb.persistence.Seat;
 import com.github.jinahya.postgresql.demodb.persistence.SeatId;
@@ -49,7 +50,7 @@ class SeatRepository_DataJpaTest
     private Seat saveSeat(final AirplaneData airplane, final String seatNo,
                           final String fareConditions) {
         final var seat = Seat.of(airplane, seatNo);
-        seat.setFareConditions(fareConditions);
+        seat.setFareConditions(MappedSeat.FareConditions.valueOfColumnValue(fareConditions));
         return repositoryInstance().save(seat);
     }
 
@@ -77,7 +78,7 @@ class SeatRepository_DataJpaTest
 
     /**
      * Tests
-     * {@link SeatRepository#findAllByAirplaneCodeAndFareConditionsOrderBySeatNoAsc(String, String)}
+     * {@link SeatRepository#findAllByIdAirplaneCodeAndFareConditionsOrderByIdSeatNoAsc(String, MappedSeat.FareConditions.valueOfColumnValue(String))}
      * ({@code DEMODB_SEATS_B_01}).
      */
     @Nested
@@ -89,8 +90,8 @@ class SeatRepository_DataJpaTest
         @Test
         void _Empty_Unknown() {
             final var found =
-                    repositoryInstance().findAllByAirplaneCodeAndFareConditionsOrderBySeatNoAsc(
-                            fixtures().airplaneData().getAirplaneCode(), "Business");
+                    repositoryInstance().findAllByIdAirplaneCodeAndFareConditionsOrderByIdSeatNoAsc(
+                            fixtures().airplaneData().getAirplaneCode(), MappedSeat.FareConditions.BUSINESS);
             assertThat(found).isEmpty();
         }
 
@@ -108,8 +109,8 @@ class SeatRepository_DataJpaTest
             final var economy = saveSeat(airplane, "3A", "Economy");
             final var other = saveSeat(fixtures().airplaneData(), "1A", "Business");
             final var found =
-                    repositoryInstance().findAllByAirplaneCodeAndFareConditionsOrderBySeatNoAsc(
-                            airplane.getAirplaneCode(), "Business");
+                    repositoryInstance().findAllByIdAirplaneCodeAndFareConditionsOrderByIdSeatNoAsc(
+                            airplane.getAirplaneCode(), MappedSeat.FareConditions.BUSINESS);
             assertThat(found)
                     .containsExactly(seat10a, seat1a, seat2a)
                     .doesNotContain(economy, other);
@@ -125,11 +126,11 @@ class SeatRepository_DataJpaTest
         void _IllegalArgumentException_Null() {
             final var repository = repositoryInstance();
             assertThatThrownBy(
-                    () -> repository.findAllByAirplaneCodeAndFareConditionsOrderBySeatNoAsc(null,
-                                                                                            "Business"))
+                    () -> repository.findAllByIdAirplaneCodeAndFareConditionsOrderByIdSeatNoAsc(null,
+                                                                                            MappedSeat.FareConditions.BUSINESS))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(
-                    () -> repository.findAllByAirplaneCodeAndFareConditionsOrderBySeatNoAsc("32N",
+                    () -> repository.findAllByIdAirplaneCodeAndFareConditionsOrderByIdSeatNoAsc("32N",
                                                                                             null))
                     .isInstanceOf(IllegalArgumentException.class);
         }

@@ -1,5 +1,7 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import java.util.Iterator;
+import java.time.ZoneId;
 import com.github.jinahya.postgresql.demodb.persistence.AirportData;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -7,7 +9,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import java.util.Comparator;
-import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,12 +38,23 @@ class AirportDataRepository_DataJpaTest
     // -----------------------------------------------------------------------------------------------------------------
 
     /**
+     * The time zones {@link #randomTimezone()} hands out, one each, none of which upstream's
+     * randomizers give an airport.
+     */
+    private static final Iterator<String> TIMEZONES =
+            ZoneId.getAvailableZoneIds().stream()
+                    .filter(z -> z.startsWith("Africa/") || z.startsWith("Australia/"))
+                    .sorted()
+                    .toList()
+                    .iterator();
+
+    /**
      * Returns a time zone name no other test uses.
      *
-     * @return a random time zone name.
+     * @return a time zone name.
      */
-    private static String randomTimezone() {
-        return "Zone/" + UUID.randomUUID();
+    private static synchronized String randomTimezone() {
+        return TIMEZONES.next();
     }
 
     /**
@@ -53,7 +65,7 @@ class AirportDataRepository_DataJpaTest
      */
     private AirportData saveAirport(final String timezone) {
         final var airport = fixtures().airportData();
-        airport.setTimezone(timezone);
+        airport.setTimezone(ZoneId.of(timezone));
         return airport;
     }
 
@@ -80,7 +92,7 @@ class AirportDataRepository_DataJpaTest
     // ----------------------------------------------------------------------------------------------------- exercises
 
     /**
-     * Tests {@link AirportDataRepository#findAllByTimezoneOrderByAirportCodeAsc(String)}
+     * Tests {@link AirportDataRepository#findAllByTimezoneOrderByAirportCodeAsc(ZoneId.of(String))}
      * ({@code DEMODB_AIRPORTS_DATA_B_01}).
      */
     @Nested
@@ -92,7 +104,7 @@ class AirportDataRepository_DataJpaTest
         @Test
         void _Empty_Unknown() {
             assertThat(repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(
-                    randomTimezone())).isEmpty();
+                    ZoneId.of(randomTimezone()))).isEmpty();
         }
 
         /**
@@ -107,11 +119,11 @@ class AirportDataRepository_DataJpaTest
                             .sorted(Comparator.comparing(AirportData::getAirportCode))
                             .toList();
             final var other = saveAirport(randomTimezone());
-            final var found = repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(timezone);
+            final var found = repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(ZoneId.of(timezone));
             assertThat(found)
                     .containsExactlyElementsOf(saved)
                     .doesNotContain(other)
-                    .allSatisfy(a -> assertThat(a.getTimezone()).isEqualTo(timezone));
+                    .allSatisfy(a -> assertThat(a.getTimezone()).isEqualTo(ZoneId.of(timezone)));
             assertThat(found).anySatisfy(a -> assertThat(a).isSameAs(saved.getFirst()));
         }
 
@@ -150,7 +162,7 @@ class AirportDataRepository_DataJpaTest
             saveAirport(one);
             final var page = repositoryInstance().selectAirportCountsByTimezone(Pageable.unpaged());
             assertThat(page.getContent())
-                    .extracting(column("timezone", String.class), column("airports", Long.class))
+                    .extracting(column("timezone", ZoneId.class).andThen(ZoneId::getId), column("airports", Long.class))
                     .containsExactly(tuple(three, 3L), tuple(one, 1L));
         }
 

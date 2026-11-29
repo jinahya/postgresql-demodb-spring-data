@@ -17,7 +17,7 @@ spring:
     # last on ASC, as on PostgreSQL. DB_CLOSE_DELAY=-1: the database outlives the connections of the pool, as Boot's
     # own embedded URL has it. The name is random so that two contexts in one JVM do not create-drop each other's
     # tables.
-    url: jdbc:h2:mem:${random.uuid};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:${random.uuid};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1;INIT=CREATE DOMAIN IF NOT EXISTS tstzrange AS VARCHAR(255)
     username: sa
     password:
     driver-class-name: org.h2.Driver

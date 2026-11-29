@@ -1,7 +1,7 @@
 package com.github.jinahya.postgresql.demodb.data;
 
 import com.github.jinahya.postgresql.demodb.persistence.BoardingPass;
-import com.github.jinahya.postgresql.demodb.persistence.BoardingPassId;
+import com.github.jinahya.postgresql.demodb.persistence.SegmentId;
 import com.github.jinahya.postgresql.demodb.persistence.BoardingPass_;
 import jakarta.persistence.Tuple;
 import org.springframework.data.domain.Page;
@@ -15,7 +15,7 @@ import java.util.List;
  * A repository for {@link BoardingPass}, the {@code boarding_passes} table of the demonstration
  * database.
  * <p>
- * The id is {@link BoardingPassId}, the ticket number and the flight id of the segment the pass
+ * The id is {@link SegmentId}, the ticket number and the flight id of the segment the pass
  * boards, assigned through {@code BoardingPass.of(...)}. The methods below answer the exercises of
  * upstream's {@code EXERCISES.asciidoc} on the {@code boarding_passes} table, one method per
  * exercise, named in each method's javadoc by the exercise's id
@@ -31,7 +31,7 @@ import java.util.List;
  */
 @Repository
 public interface BoardingPassRepository
-        extends _Repository<BoardingPass, BoardingPassId> {
+        extends _Repository<BoardingPass, SegmentId> {
 
     // ----------------------------------------------------------------------------------------------------- exercises
 
@@ -51,7 +51,7 @@ public interface BoardingPassRepository
      * @return a list of the boarding passes of {@code flightId}, by boarding number and then by
      *         ticket number; empty if there is none.
      */
-    List<BoardingPass> findAllByFlightIdOrderByBoardingNoAscTicketNoAsc(Integer flightId);
+    List<BoardingPass> findAllByIdFlightIdOrderByBoardingNoAscIdTicketNoAsc(Integer flightId);
 
     /**
      * Selects the seat numbers with how many times each was boarded, the most first

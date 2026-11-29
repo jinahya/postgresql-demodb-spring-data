@@ -49,8 +49,8 @@ class BookingRepository_SpringBootIT
     /**
      * Tests
      * {@link
-     * BookingRepository#findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(OffsetDateTime,
-     * OffsetDateTime)} ({@code DEMODB_BOOKINGS_B_01}).
+     * BookingRepository#findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(OffsetDateTime.toInstant(),
+     * OffsetDateTime.toInstant())} ({@code DEMODB_BOOKINGS_B_01}).
      */
     @Nested
     class FindAllByBookDateBetween_Test {
@@ -63,7 +63,7 @@ class BookingRepository_SpringBootIT
         void __Exercise() {
             final var found =
                     repositoryInstance().findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
-                            FIRST, FIRST.plusMinutes(1L));
+                            FIRST.toInstant(), FIRST.plusMinutes(1L).toInstant());
             assertThat(found).hasSize(17);
             assertThat(found.subList(0, 10))
                     .extracting(Booking::getBookRef)
@@ -86,11 +86,11 @@ class BookingRepository_SpringBootIT
             final var to = from.plusMinutes(1L);
             final var found =
                     repositoryInstance().findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
-                            from, to);
+                            from.toInstant(), to.toInstant());
             assertThat(found)
                     .isNotEmpty()
                     .allSatisfy(
-                            b -> assertThat(b.getBookDate()).isAfterOrEqualTo(from).isBefore(to))
+                            b -> assertThat(b.getBookDate()).isAfterOrEqualTo(from.toInstant()).isBefore(to.toInstant()))
                     .isSortedAccordingTo(Comparator.comparing(Booking::getBookDate));
         }
 
@@ -103,11 +103,11 @@ class BookingRepository_SpringBootIT
             final var repository = repositoryInstance();
             assertThatThrownBy(
                     () -> repository.findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
-                            null, FIRST))
+                            null, FIRST.toInstant()))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(
                     () -> repository.findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
-                            FIRST, null))
+                            FIRST.toInstant(), null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }

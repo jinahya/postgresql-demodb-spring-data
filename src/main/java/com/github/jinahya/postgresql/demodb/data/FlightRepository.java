@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import java.time.Instant;
 import com.github.jinahya.postgresql.demodb.persistence.Flight;
 import com.github.jinahya.postgresql.demodb.persistence.Flight_;
 import jakarta.persistence.Tuple;
@@ -8,7 +9,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.time.OffsetDateTime;
 import java.util.List;
 
 /**
@@ -53,7 +53,7 @@ public interface FlightRepository
      *         by scheduled departure; empty if there is none.
      */
     List<Flight> findAllByRouteNoAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-            String routeNo, OffsetDateTime from, OffsetDateTime to);
+            String routeNo, Instant from, Instant to);
 
     /**
      * Selects each month with how many flights are scheduled to depart in it

@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSeat;
 import com.github.jinahya.postgresql.demodb.persistence.Seat;
 import com.github.jinahya.postgresql.demodb.persistence.SeatId;
 import com.github.jinahya.postgresql.demodb.persistence.Seat_;
@@ -51,8 +52,8 @@ public interface SeatRepository
      * @return a list of the seats of {@code airplaneCode} in {@code fareConditions}, by seat
      *         number; empty if there is none.
      */
-    List<Seat> findAllByAirplaneCodeAndFareConditionsOrderBySeatNoAsc(String airplaneCode,
-                                                                      String fareConditions);
+    List<Seat> findAllByIdAirplaneCodeAndFareConditionsOrderByIdSeatNoAsc(String airplaneCode,
+                                                                      MappedSeat.FareConditions fareConditions);
 
     /**
      * Selects every airplane with how many seats it has in each fare conditions, and in all
@@ -76,7 +77,7 @@ public interface SeatRepository
                    SUM(CASE WHEN s.fareConditions = 'Economy' THEN 1 ELSE 0 END) AS economy,
                    SUM(CASE WHEN s.fareConditions = 'Comfort' THEN 1 ELSE 0 END) AS comfort,
                    SUM(CASE WHEN s.fareConditions = 'Business' THEN 1 ELSE 0 END) AS business,
-                   COUNT(s.seatNo) AS seats
+                   COUNT(s.id.seatNo) AS seats
             FROM AirplaneData a
                      LEFT JOIN Seat s ON s.airplaneData = a
             GROUP BY a

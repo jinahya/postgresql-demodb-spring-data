@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedRoute;
 import com.github.jinahya.postgresql.demodb.persistence.Route;
 import com.github.jinahya.postgresql.demodb.persistence.RouteId;
 import com.github.jinahya.postgresql.demodb.persistence.Route_;
@@ -52,7 +53,7 @@ public interface RouteRepository
      * @return a list of the routes from {@code departureAirport}, by route number and then by
      *         validity; empty if there is none.
      */
-    List<Route> findAllByDepartureAirportOrderByRouteNoAscValidityAsc(String departureAirport);
+    List<Route> findAllByDepartureAirportOrderByIdRouteNoAscIdValidityAsc(String departureAirport);
 
     /**
      * Lists the periods of the specified route number, each a row with its own validity, airplane
@@ -74,7 +75,7 @@ public interface RouteRepository
         Objects.requireNonNull(routeNo, "routeNo is null");
         Objects.requireNonNull(pageable, "pageable is null");
         final Specification<Route> specification =
-                (r, q, b) -> b.equal(r.get(Route_.routeNo), routeNo);
+                (r, q, b) -> b.equal(r.get(MappedRoute.ATTRIBUTE_NAME_ID).get(RouteId.ATTRIBUTE_NAME_ROUTE_NO), routeNo);
         return findAll(specification, pageable);
     }
 }

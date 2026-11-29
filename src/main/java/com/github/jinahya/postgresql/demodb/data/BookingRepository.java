@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import java.time.Instant;
 import com.github.jinahya.postgresql.demodb.persistence.Booking;
 import com.github.jinahya.postgresql.demodb.persistence.Booking_;
 import jakarta.persistence.Tuple;
@@ -8,7 +9,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.time.OffsetDateTime;
 import java.util.List;
 
 /**
@@ -50,8 +50,8 @@ public interface BookingRepository
      *         none.
      */
     List<Booking> findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
-            OffsetDateTime from,
-            OffsetDateTime to);
+            Instant from,
+            Instant to);
 
     /**
      * Selects each month with how many bookings were made in it, and for how much in all

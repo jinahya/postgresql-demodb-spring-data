@@ -47,7 +47,7 @@ class TimetableRepository_SpringBootIT
      * Tests
      * {@link
      * TimetableRepository#findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(String,
-     * OffsetDateTime, OffsetDateTime)} ({@code DEMODB_TIMETABLE_B_01}).
+     * OffsetDateTime.toInstant(), OffsetDateTime.toInstant())} ({@code DEMODB_TIMETABLE_B_01}).
      */
     @Nested
     class FindAllByDepartureAirportAndScheduledDepartureBetween_Test {
@@ -61,7 +61,7 @@ class TimetableRepository_SpringBootIT
         void __Exercise() {
             final var found = repositoryInstance()
                     .findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            "SVO", NOW, NOW.plusHours(24L));
+                            "SVO", NOW.toInstant(), NOW.plusHours(24L).toInstant());
             assertThat(found)
                     .extracting(Timetable::getFlightId, Timetable::getRouteNo,
                                 Timetable::getArrivalAirport,
@@ -87,16 +87,16 @@ class TimetableRepository_SpringBootIT
         void __(final String departureAirport) {
             final var found = repositoryInstance()
                     .findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            departureAirport, NOW, NOW.plusDays(1L));
+                            departureAirport, NOW.toInstant(), NOW.plusDays(1L).toInstant());
             assertThat(found)
                     .isNotEmpty()
                     .allSatisfy(t -> {
                         assertThat(t.getDepartureAirport()).isEqualTo(departureAirport);
-                        assertThat(t.getScheduledDeparture()).isAfterOrEqualTo(NOW)
-                                .isBefore(NOW.plusDays(1L));
+                        assertThat(t.getScheduledDeparture()).isAfterOrEqualTo(NOW.toInstant())
+                                .isBefore(NOW.plusDays(1L).toInstant());
                         assertThat(t.getScheduledDepartureLocal())
                                 .isEqualTo(t.getScheduledDeparture()
-                                                   .atZoneSameInstant(ZoneOffset.ofHours(3))
+                                                   .atZone(ZoneOffset.ofHours(3))
                                                    .toLocalDateTime());
                     })
                     .isSortedAccordingTo(Comparator.comparing(Timetable::getScheduledDeparture));
@@ -111,15 +111,15 @@ class TimetableRepository_SpringBootIT
             final var repository = repositoryInstance();
             assertThatThrownBy(() -> repository
                     .findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            null, NOW, NOW.plusDays(1L)))
+                            null, NOW.toInstant(), NOW.plusDays(1L).toInstant()))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> repository
                     .findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            "SVO", null, NOW.plusDays(1L)))
+                            "SVO", null, NOW.plusDays(1L).toInstant()))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> repository
                     .findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            "SVO", NOW, null))
+                            "SVO", NOW.toInstant(), null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }

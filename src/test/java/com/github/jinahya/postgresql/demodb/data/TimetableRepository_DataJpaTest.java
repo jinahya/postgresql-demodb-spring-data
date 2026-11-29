@@ -60,7 +60,7 @@ class TimetableRepository_DataJpaTest
      * Tests
      * {@link
      * TimetableRepository#findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(String,
-     * OffsetDateTime, OffsetDateTime)} ({@code DEMODB_TIMETABLE_B_01}).
+     * OffsetDateTime.toInstant(), OffsetDateTime.toInstant())} ({@code DEMODB_TIMETABLE_B_01}).
      */
     @Nested
     class FindAllByDepartureAirportAndScheduledDepartureBetween_Test {
@@ -74,7 +74,7 @@ class TimetableRepository_DataJpaTest
             fixtures().timetable();
             final var found = repositoryInstance()
                     .findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            "svo", NOW, NOW.plusDays(1L));
+                            "svo", NOW.toInstant(), NOW.plusDays(1L).toInstant());
             assertThat(found).isEmpty();
         }
 
@@ -89,15 +89,15 @@ class TimetableRepository_DataJpaTest
             final var repository = repositoryInstance();
             assertThatThrownBy(() -> repository
                     .findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            null, NOW, NOW.plusDays(1L)))
+                            null, NOW.toInstant(), NOW.plusDays(1L).toInstant()))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> repository
                     .findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            "svo", null, NOW.plusDays(1L)))
+                            "svo", null, NOW.plusDays(1L).toInstant()))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> repository
                     .findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            "svo", NOW, null))
+                            "svo", NOW.toInstant(), null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }

@@ -1,8 +1,8 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedRoute;
 import com.github.jinahya.postgresql.demodb.persistence.Route;
 import com.github.jinahya.postgresql.demodb.persistence.RouteId;
-import com.github.jinahya.postgresql.demodb.persistence.Route_;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -34,10 +34,10 @@ class RouteRepository_SpringBootIT
         extends _Repository_SpringBootIT<RouteRepository, Route, RouteId> {
 
     /**
-     * A sort by validity; by the attribute's name, since the metamodel's {@code Route_.validity} is
-     * filled in only once the context is up, after this class is loaded.
+     * A sort by validity; by the attribute's path, {@code id.validity}, since the validity is a part
+     * of the embedded id.
      */
-    private static final Sort BY_VALIDITY = Sort.by(Sort.Direction.ASC, Route_.VALIDITY);
+    private static final Sort BY_VALIDITY = Sort.by(Sort.Direction.ASC, MappedRoute.ATTRIBUTE_PATH_ID_VALIDITY);
 
     /**
      * Creates a new instance.
@@ -49,7 +49,7 @@ class RouteRepository_SpringBootIT
     // ----------------------------------------------------------------------------------------------------- exercises
 
     /**
-     * Tests {@link RouteRepository#findAllByDepartureAirportOrderByRouteNoAscValidityAsc(String)}
+     * Tests {@link RouteRepository#findAllByDepartureAirportOrderByIdRouteNoAscIdValidityAsc(String)}
      * ({@code DEMODB_ROUTES_B_01}).
      */
     @Nested
@@ -64,24 +64,24 @@ class RouteRepository_SpringBootIT
         @Transactional
         void __Exercise() {
             final var found =
-                    repositoryInstance().findAllByDepartureAirportOrderByRouteNoAscValidityAsc(
+                    repositoryInstance().findAllByDepartureAirportOrderByIdRouteNoAscIdValidityAsc(
                             "SVO");
             assertThat(found).hasSize(34);
             assertThat(found.subList(0, 10))
-                    .extracting(Route::getRouteNo, r -> r.getValidity().substring(0, 12),
+                    .extracting(Route::getRouteNo, r -> r.<String>getValidityRange((f, t) -> "[" + f + "," + t + ")").substring(0, 11),
                                 r -> r.getArrivalAirportData().getAirportCode(),
                                 r -> r.getAirplaneData().getAirplaneCode())
                     .containsExactly(
-                            tuple("PG0006", "[\"2025-10-01", "KJA", "789"),
-                            tuple("PG0006", "[\"2025-11-01", "KJA", "E70"),
-                            tuple("PG0006", "[\"2025-12-01", "KJA", "339"),
-                            tuple("PG0006", "[\"2026-01-01", "KJA", "32N"),
-                            tuple("PG0012", "[\"2025-10-01", "UFA", "351"),
-                            tuple("PG0012", "[\"2025-11-01", "UFA", "E70"),
-                            tuple("PG0012", "[\"2025-12-01", "UFA", "E70"),
-                            tuple("PG0012", "[\"2026-01-01", "UFA", "E70"),
-                            tuple("PG0018", "[\"2025-10-01", "KZN", "339"),
-                            tuple("PG0018", "[\"2025-11-01", "KZN", "7M7"));
+                            tuple("PG0006", "[2025-10-01", "KJA", "789"),
+                            tuple("PG0006", "[2025-11-01", "KJA", "E70"),
+                            tuple("PG0006", "[2025-12-01", "KJA", "339"),
+                            tuple("PG0006", "[2026-01-01", "KJA", "32N"),
+                            tuple("PG0012", "[2025-10-01", "UFA", "351"),
+                            tuple("PG0012", "[2025-11-01", "UFA", "E70"),
+                            tuple("PG0012", "[2025-12-01", "UFA", "E70"),
+                            tuple("PG0012", "[2026-01-01", "UFA", "E70"),
+                            tuple("PG0018", "[2025-10-01", "KZN", "339"),
+                            tuple("PG0018", "[2025-11-01", "KZN", "7M7"));
             assertThat(found).allSatisfy(r -> {
                 assertThat(r.getDepartureAirportData().getAirportCode()).isEqualTo("SVO");
             });
@@ -98,18 +98,17 @@ class RouteRepository_SpringBootIT
         @Transactional
         void __(final String departureAirport) {
             final var found =
-                    repositoryInstance().findAllByDepartureAirportOrderByRouteNoAscValidityAsc(
+                    repositoryInstance().findAllByDepartureAirportOrderByIdRouteNoAscIdValidityAsc(
                             departureAirport);
             assertThat(found)
                     .isNotEmpty()
                     .allSatisfy(r -> {
                         assertThat(r.getDepartureAirportData().getAirportCode()).isEqualTo(
                                 departureAirport);
-                        assertThat(r.getId()).isEqualTo(
-                                RouteId.of(r.getRouteNo(), r.getValidity()));
+                        assertThat(r.getId().getRouteNo()).isEqualTo(r.getRouteNo());
                     })
                     .isSortedAccordingTo(Comparator.comparing(Route::getRouteNo)
-                                                 .thenComparing(Route::getValidity));
+                                                 .thenComparing(r -> r.getValidityRange((f, t) -> f)));
         }
 
         /**
@@ -119,7 +118,7 @@ class RouteRepository_SpringBootIT
         @SuppressWarnings({"DataFlowIssue", "NullAway"})
         void _IllegalArgumentException_NullDepartureAirport() {
             assertThatThrownBy(
-                    () -> repositoryInstance().findAllByDepartureAirportOrderByRouteNoAscValidityAsc(
+                    () -> repositoryInstance().findAllByDepartureAirportOrderByIdRouteNoAscIdValidityAsc(
                             null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
@@ -142,14 +141,15 @@ class RouteRepository_SpringBootIT
             final var page =
                     repositoryInstance().listByRouteNo("PG0001", Pageable.unpaged(BY_VALIDITY));
             assertThat(page.getContent())
-                    .extracting(r -> r.getValidity().substring(0, 12),
+                    .extracting(r -> r.<String>getValidityRange((f, t) -> "[" + f + "," + t + ")").substring(0, 11),
                                 r -> r.getAirplaneData().getAirplaneCode(),
-                                Route::getDaysOfWeek)
+                                r -> r.getDaysOfWeekSet().stream()
+                                        .map(java.time.DayOfWeek::getValue).sorted().toList())
                     .containsExactly(
-                            tuple("[\"2025-10-01", "339", java.util.List.of(1, 2, 3, 5, 6, 7)),
-                            tuple("[\"2025-11-01", "789", java.util.List.of(1, 2, 3, 5, 6, 7)),
-                            tuple("[\"2025-12-01", "789", java.util.List.of(2, 3, 4, 5, 6, 7)),
-                            tuple("[\"2026-01-01", "77W", java.util.List.of(2, 4, 6, 7)));
+                            tuple("[2025-10-01", "339", java.util.List.of(1, 2, 3, 5, 6, 7)),
+                            tuple("[2025-11-01", "789", java.util.List.of(1, 2, 3, 5, 6, 7)),
+                            tuple("[2025-12-01", "789", java.util.List.of(2, 3, 4, 5, 6, 7)),
+                            tuple("[2026-01-01", "77W", java.util.List.of(2, 4, 6, 7)));
             assertThat(page.getTotalElements()).isEqualTo(4L);
         }
 
@@ -169,13 +169,11 @@ class RouteRepository_SpringBootIT
             assertThat(periods)
                     .isNotEmpty()
                     .allSatisfy(r -> assertThat(r.getRouteNo()).isEqualTo(routeNo))
-                    .isSortedAccordingTo(Comparator.comparing(Route::getValidity));
+                    .isSortedAccordingTo(Comparator.comparing((Route r) -> r.getValidityRange((f, t) -> f)));
             for (int i = 1; i < periods.size(); i++) {
-                final var previous = periods.get(i - 1).getValidity();
-                final var current = periods.get(i).getValidity();
-                assertThat(current.substring(2, current.indexOf(",") - 1))
-                        .isEqualTo(previous.substring(previous.indexOf(",") + 2,
-                                                      previous.length() - 2));
+                final var previous = periods.get(i - 1).getValidityRange((f, t) -> t);
+                final var current = periods.get(i).getValidityRange((f, t) -> f);
+                assertThat(current).isEqualTo(previous);
             }
         }
 
@@ -191,8 +189,8 @@ class RouteRepository_SpringBootIT
             assertThat(page0.getTotalElements()).isEqualTo(4L);
             final var page1 = repositoryInstance().listByRouteNo("PG0001", page0.nextPageable());
             assertThat(page1.getContent())
-                    .extracting(r -> r.getValidity().substring(0, 12))
-                    .containsExactly("[\"2026-01-01");
+                    .extracting(r -> r.<String>getValidityRange((f, t) -> "[" + f + "," + t + ")").substring(0, 11))
+                    .containsExactly("[2026-01-01");
             assertThat(page1.hasNext()).isFalse();
         }
 

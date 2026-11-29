@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSeat;
 import com.github.jinahya.postgresql.demodb.persistence.AirplaneData;
 import com.github.jinahya.postgresql.demodb.persistence.Seat;
 import com.github.jinahya.postgresql.demodb.persistence.SeatId;
@@ -64,7 +65,7 @@ class SeatRepository_SpringBootIT
 
     /**
      * Tests
-     * {@link SeatRepository#findAllByAirplaneCodeAndFareConditionsOrderBySeatNoAsc(String, String)}
+     * {@link SeatRepository#findAllByIdAirplaneCodeAndFareConditionsOrderByIdSeatNoAsc(String, MappedSeat.FareConditions.valueOfColumnValue(String))}
      * ({@code DEMODB_SEATS_B_01}).
      */
     @Nested
@@ -78,8 +79,8 @@ class SeatRepository_SpringBootIT
         @Test
         void __Exercise() {
             final var found =
-                    repositoryInstance().findAllByAirplaneCodeAndFareConditionsOrderBySeatNoAsc(
-                            "32N", "Business");
+                    repositoryInstance().findAllByIdAirplaneCodeAndFareConditionsOrderByIdSeatNoAsc(
+                            "32N", MappedSeat.FareConditions.BUSINESS);
             assertThat(found).hasSize(28);
             assertThat(found.subList(0, 10))
                     .extracting(Seat::getSeatNo)
@@ -96,8 +97,8 @@ class SeatRepository_SpringBootIT
         @ParameterizedTest
         void __(final String fareConditions) {
             final var found =
-                    repositoryInstance().findAllByAirplaneCodeAndFareConditionsOrderBySeatNoAsc(
-                            "32N", fareConditions);
+                    repositoryInstance().findAllByIdAirplaneCodeAndFareConditionsOrderByIdSeatNoAsc(
+                            "32N", MappedSeat.FareConditions.valueOfColumnValue(fareConditions));
             assertThat(found)
                     .isNotEmpty()
                     .allSatisfy(s -> {
@@ -115,11 +116,11 @@ class SeatRepository_SpringBootIT
         void _IllegalArgumentException_Null() {
             final var repository = repositoryInstance();
             assertThatThrownBy(
-                    () -> repository.findAllByAirplaneCodeAndFareConditionsOrderBySeatNoAsc(null,
-                                                                                            "Business"))
+                    () -> repository.findAllByIdAirplaneCodeAndFareConditionsOrderByIdSeatNoAsc(null,
+                                                                                            MappedSeat.FareConditions.BUSINESS))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(
-                    () -> repository.findAllByAirplaneCodeAndFareConditionsOrderBySeatNoAsc("32N",
+                    () -> repository.findAllByIdAirplaneCodeAndFareConditionsOrderByIdSeatNoAsc("32N",
                                                                                             null))
                     .isInstanceOf(IllegalArgumentException.class);
         }

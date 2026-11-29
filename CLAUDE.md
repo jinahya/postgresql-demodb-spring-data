@@ -14,7 +14,8 @@ Spring Data repositories over the Jakarta Persistence mappings of
   nothing returns `Optional`).
 - Entities: `com.github.jinahya.postgresql.demodb.persistence`, **in this project's `src/main`**, one per table and
   view (`Airplane`, `AirplaneData`, `Airport`, `AirportData`, `BoardingPass`, `Booking`, `Flight`, `Route`, `Seat`,
-  `Segment`, `Ticket`, `Timetable`, with the id classes `BoardingPassId`, `RouteId`, `SeatId`, `SegmentId`). Each
+  `Segment`, `Ticket`, `Timetable`; their embedded ids, `RouteId`, `SeatId` and `SegmentId`, which `BoardingPass`
+  shares with `Segment`, are upstream's). Each
   extends a mapped superclass of the upstream artifact `io.github.jinahya:postgres-demonstration-persistence`
   (`MappedFlight`, ...). The three views are entities too, so they have repositories like the tables.
 - One repository per entity, named `<Entity>Repository`, extending `_Repository<E, ID>` (`JpaRepository` +
@@ -26,8 +27,9 @@ Spring Data repositories over the Jakarta Persistence mappings of
 ## Upstream, and the entities
 
 The upstream checkout `../../projects/postgresql-demodb-persistence` publishes, at `0.0.1-SNAPSHOT`, a jar of **mapped
-superclasses, their generated static metamodel (`MappedFlight_`, ...) and two converters**
-(`IntegerListArrayConverter` for `integer[]`, `IntervalConverter` for `interval`), and a second jar of the same
+superclasses, their generated static metamodel (`MappedFlight_`, ...), the embedded ids (`RouteId`, `SeatId`,
+`SegmentId`) and the converters** (`PointAttributeConverter` for `point`, `RouteId.ValidityConverter` for
+`tstzrange`), and a second jar of the same
 artifact classified `test-companion`, holding the `*_Randomizer` and `*_Persister` classes compiled with its tests,
 and the `__Random_TestUtils` helper they draw their values from. Both are **SNAPSHOTs that exist only locally**:
 after a change upstream, run `./mvnw -DskipTests install` there before building here.
@@ -45,10 +47,15 @@ after a change upstream, run `./mvnw -DskipTests install` there before building 
   `hibernate-processor` for the entities, extending upstream's `MappedRoute_`), never a string. Where a compile-time
   constant is needed, use the mapped superclass's own `ATTRIBUTE_NAME_*` constant, or the metamodel's `ROUTE_NO`.
 - **The exotic columns.** `routes.days_of_week` (`integer[]`) is a `List<Integer>` and `routes.duration`
-  (`interval`) a `Duration`, through upstream's converters; `tstzrange`, `point` and `jsonb` columns are `String`s
-  holding the server's text. A JPQL query filters or orders by them as text; what needs the server's operators
-  (`@>`, `->>`, `lower(validity)`) is native SQL, and such an exercise is native-only. Writing any of the five needs
-  `stringtype=unspecified` on the JDBC URL, which `application.yaml` has.
+  (`interval`) a `Duration`, through Hibernate's `@JdbcTypeCode`; `routes.validity` (`tstzrange`) is a part of
+  `RouteId`, a pair of `Instant`s, through `RouteId.ValidityConverter`; `point` columns are `List<Double>`s
+  (`PointAttributeConverter`); `jsonb` columns are JSON-P `JsonObject`s (`JsonpAttributeConverter.OfString.OfJsonObject`
+  of `jinahya-persistence-more`, so `jakarta.json-api` is `provided`, and Parsson and Yasson are on the test
+  classpath); `airports_data.timezone` is a `ZoneId` (`ZoneIdStringAttributeConverter`); `fare_conditions` is the
+  enum `MappedSeat.FareConditions`, whose `columnValue()` is the column's text. What needs the server's operators
+  (`@>`, `->>`, `lower(validity)`) is native SQL, and such an exercise is native-only. `Flight`'s route is an
+  association by a `@JoinFormula` using `@>`, which H2 does not parse, so a `_DataJpaTest` that loads a `Flight` by a
+  query is `@Disabled`. Writing the `tstzrange`, `point` and `jsonb` columns needs `stringtype=unspecified` on the JDBC URL, which `application.yaml` has.
 - **Query methods, in this order of preference.** (1) A derived query, from the method name, for a plain lookup
   (`findAllByTimezoneOrderByAirportCodeAsc`). (2) A `Specification` built with the Criteria API, run through
   `JpaSpecificationExecutor` (`findAll(spec, pageable)`, `count(spec)`), as a `default` method named `list...` /
@@ -67,7 +74,7 @@ after a change upstream, run `./mvnw -DskipTests install` there before building 
   reads each by its alias with its type (`tuple.get("airplane", AirplaneData.class)`,
   `tuple.get("routes", Long.class)`; a number of uncertain type as `Number`, so the same read holds on PostgreSQL
   and H2). The method's `@return` names the aliases and their types.
-- **Time zones.** `timestamptz` columns are `OffsetDateTime`s, normalized to UTC on the way in. The JDBC session's
+- **Time zones.** `timestamptz` columns are `Instant`s. The JDBC session's
   time zone is UTC, as the container's own `psql` sessions have it, through Hikari's `connection-init-sql`
   (`SET TIME ZONE 'UTC'` in `application.yaml`), so `EXTRACT(MONTH FROM f.scheduledDeparture)` gives the month
   upstream's exercises show; a derived query compares the instants themselves and does not care. The URL's
@@ -87,7 +94,10 @@ after a change upstream, run `./mvnw -DskipTests install` there before building 
   `Sort.by(ASC, Flight_.FLIGHT_ID)`. `JpaSort.of(ASC, Flight_.flightId)` is fine inside a test method.
 - Identifiers are assigned (`airplaneCode`, `airportCode`, `bookRef`, `ticketNo`, the composite ones), except
   `flights.flight_id`, which is `IDENTITY`. `Route` has no key of its own in the schema; its `@EmbeddedId` is
-  `RouteId` (`routeNo`, `validity`), and the inherited `routeNo`/`validity` attributes are read-only there.
+  `RouteId` (`routeNo`, `validity`), whose paths are `MappedRoute.ATTRIBUTE_PATH_ID_ROUTE_NO` (`id.routeNo`) and
+  `ATTRIBUTE_PATH_ID_VALIDITY` (`id.validity`); a derived query names them `IdRouteNo`, `IdValidity`. The entities
+  keep their associations' setters package-private (an association is set through a factory, `Route.of(...)`,
+  `Ticket.of(...)`); a test sets them through `__Entity_TestUtils`, in the entities' package under `src/test`.
 - Read `../../projects/postgresql-demodb-persistence/README.md` before touching anything about the mappings.
 
 ## Build
@@ -180,11 +190,13 @@ and their validity periods lie in the 2030s, so nothing collides with an install
 
 ```java
 final var airport = fixtures().airportData();
-airport.setTimezone(timezone);
+airport.setTimezone(ZoneId.of(timezone));
 ```
 
 Save through the repository or the fixtures, not `entityManager().persist(...)`, and not
-`EntityPersisterUtils.newPersistedInstanceOf(entityManager(), ...)`, which takes the entity manager.
+`EntityPersisterUtils.newPersistedInstanceOf(entityManager(), ...)`, which takes the entity manager. The fixtures
+themselves are the exception: an `AirplaneData` or an `AirportData` comes from upstream's persister, which assigns its
+code, and the rows of the three views, tables on H2, are inserted by native SQL after the rows they refer to.
 
 ### `_SpringBootIT`: fixtures are existing rows of the actual database
 

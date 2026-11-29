@@ -48,7 +48,7 @@ class FlightRepository_SpringBootIT
      * Tests
      * {@link
      * FlightRepository#findAllByRouteNoAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(String,
-     * OffsetDateTime, OffsetDateTime)} ({@code DEMODB_FLIGHTS_B_01}).
+     * OffsetDateTime.toInstant(), OffsetDateTime.toInstant())} ({@code DEMODB_FLIGHTS_B_01}).
      */
     @Nested
     class FindAllByRouteNoAndScheduledDepartureBetween_Test {
@@ -62,7 +62,7 @@ class FlightRepository_SpringBootIT
         void __Exercise() {
             final var found = repositoryInstance()
                     .findAllByRouteNoAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            "PG0001", OCTOBER, NOVEMBER);
+                            "PG0001", OCTOBER.toInstant(), NOVEMBER.toInstant());
             assertThat(found).hasSize(26);
             assertThat(found.subList(0, 10))
                     .extracting(Flight::getFlightId)
@@ -83,13 +83,13 @@ class FlightRepository_SpringBootIT
         void __(final String routeNo) {
             final var found = repositoryInstance()
                     .findAllByRouteNoAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            routeNo, OCTOBER, NOVEMBER);
+                            routeNo, OCTOBER.toInstant(), NOVEMBER.toInstant());
             assertThat(found)
                     .isNotEmpty()
                     .allSatisfy(f -> {
                         assertThat(f.getRouteNo()).isEqualTo(routeNo);
-                        assertThat(f.getScheduledDeparture()).isAfterOrEqualTo(OCTOBER)
-                                .isBefore(NOVEMBER);
+                        assertThat(f.getScheduledDeparture()).isAfterOrEqualTo(OCTOBER.toInstant())
+                                .isBefore(NOVEMBER.toInstant());
                     })
                     .isSortedAccordingTo(Comparator.comparing(Flight::getScheduledDeparture));
         }
@@ -103,15 +103,15 @@ class FlightRepository_SpringBootIT
             final var repository = repositoryInstance();
             assertThatThrownBy(() -> repository
                     .findAllByRouteNoAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            null, OCTOBER, NOVEMBER))
+                            null, OCTOBER.toInstant(), NOVEMBER.toInstant()))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> repository
                     .findAllByRouteNoAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            "PG0001", null, NOVEMBER))
+                            "PG0001", null, NOVEMBER.toInstant()))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> repository
                     .findAllByRouteNoAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
-                            "PG0001", OCTOBER, null))
+                            "PG0001", OCTOBER.toInstant(), null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }

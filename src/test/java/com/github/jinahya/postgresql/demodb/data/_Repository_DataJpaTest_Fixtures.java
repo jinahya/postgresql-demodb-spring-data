@@ -1,6 +1,9 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import jakarta.persistence.EntityManager;
+import com.github.jinahya.postgresql.demodb.persistence.__Entity_TestUtils;
 import com.github.jinahya.object.randomizer.ObjectRandomizerUtils;
+import com.github.jinahya.persistence.test.util.EntityPersisterUtils;
 import com.github.jinahya.postgresql.demodb.persistence.Airplane;
 import com.github.jinahya.postgresql.demodb.persistence.AirplaneData;
 import com.github.jinahya.postgresql.demodb.persistence.Airport;
@@ -14,6 +17,10 @@ import com.github.jinahya.postgresql.demodb.persistence.Segment;
 import com.github.jinahya.postgresql.demodb.persistence.Ticket;
 import com.github.jinahya.postgresql.demodb.persistence.Timetable;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.boot.test.context.TestComponent;
 
 /**
@@ -46,20 +53,56 @@ class _Repository_DataJpaTest_Fixtures {
 
     // -----------------------------------------------------------------------------------------------------------------
 
+    /**
+     * Inserts a row into the view's table, which H2 generates for the view, and returns it read
+     * back; the row refers to its {@code airplanes_data} row, a foreign key on that table.
+     *
+     * @return the airplane read back.
+     */
     Airplane airplane() {
-        return airplaneRepository.save(randomized(Airplane.class));
+        final var data = airplaneData();
+        entityManager.flush();
+        final var random = ThreadLocalRandom.current();
+        entityManager.createNativeQuery("""
+                        insert into airplanes (airplane_code, model, range, speed)
+                        values (?1, ?2, ?3, ?4)""")
+                .setParameter(1, data.getAirplaneCode())
+                .setParameter(2, "Model " + data.getAirplaneCode())
+                .setParameter(3, random.nextInt(1000, 20000))
+                .setParameter(4, random.nextInt(500, 1000))
+                .executeUpdate();
+        return entityManager.find(Airplane.class, data.getAirplaneCode());
     }
 
     AirplaneData airplaneData() {
-        return airplaneDataRepository.save(randomized(AirplaneData.class));
+        return EntityPersisterUtils.newPersistedInstanceOf(entityManager, AirplaneData.class);
     }
 
+    /**
+     * Inserts a row into the view's table, which H2 generates for the view, and returns it read
+     * back; the row refers to its {@code airports_data} row, a foreign key on that table.
+     *
+     * @return the airport read back.
+     */
     Airport airport() {
-        return airportRepository.save(randomized(Airport.class));
+        final var data = airportData();
+        entityManager.flush();
+        entityManager.createNativeQuery("""
+                        insert into airports (airport_code, airport_name, city, country, coordinates,
+                                              timezone)
+                        values (?1, ?2, ?3, ?4, ?5, ?6)""")
+                .setParameter(1, data.getAirportCode())
+                .setParameter(2, "Airport " + data.getAirportCode())
+                .setParameter(3, "City " + data.getAirportCode())
+                .setParameter(4, "Country " + data.getAirportCode())
+                .setParameter(5, "(0,0)")
+                .setParameter(6, data.getTimezone().getId())
+                .executeUpdate();
+        return entityManager.find(Airport.class, data.getAirportCode());
     }
 
     AirportData airportData() {
-        return airportDataRepository.save(randomized(AirportData.class));
+        return EntityPersisterUtils.newPersistedInstanceOf(entityManager, AirportData.class);
     }
 
     Booking booking() {
@@ -81,9 +124,7 @@ class _Repository_DataJpaTest_Fixtures {
     Route route(final AirportData departure, final AirportData arrival,
                 final AirplaneData airplane) {
         final var route = randomized(Route.class);
-        route.setDepartureAirportData(departure);
-        route.setArrivalAirportData(arrival);
-        route.setAirplaneData(airplane);
+        __Entity_TestUtils.setAssociations(route, departure, arrival, airplane);
         return routeRepository.save(route);
     }
 
@@ -117,7 +158,7 @@ class _Repository_DataJpaTest_Fixtures {
      */
     Ticket ticket(final Booking booking) {
         final var ticket = randomized(Ticket.class);
-        ticket.setBooking(booking);
+        __Entity_TestUtils.setBooking(ticket, booking);
         return ticketRepository.save(ticket);
     }
 
@@ -165,19 +206,48 @@ class _Repository_DataJpaTest_Fixtures {
         return boardingPass(segment());
     }
 
+    /**
+     * Inserts a row into the view's table, which H2 generates for the view, and returns it read
+     * back; the row refers to its flight, its airports and its airplane, foreign keys on that
+     * table. It departs at 10:00 UTC, 13:00 local, on the same day.
+     *
+     * @return the row read back.
+     */
     Timetable timetable() {
-        return timetableRepository.save(randomized(Timetable.class));
+        final var flightId =
+                EntityPersisterUtils.newPersistedInstanceOf(entityManager, Flight.class)
+                        .getFlightId();
+        final var departure = airportData();
+        final var arrival = airportData();
+        final var airplane = airplaneData();
+        entityManager.flush();
+        final var scheduledDeparture = OffsetDateTime.of(2031, 1, 1, 10, 0, 0, 0, ZoneOffset.UTC);
+        entityManager.createNativeQuery("""
+                        insert into timetable (flight_id, route_no, departure_airport,
+                                               arrival_airport, status, airplane_code,
+                                               scheduled_departure, scheduled_departure_local,
+                                               scheduled_arrival, scheduled_arrival_local)
+                        values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)""")
+                .setParameter(1, flightId)
+                .setParameter(2, "PG0001")
+                .setParameter(3, departure.getAirportCode())
+                .setParameter(4, arrival.getAirportCode())
+                .setParameter(5, "Scheduled")
+                .setParameter(6, airplane.getAirplaneCode())
+                .setParameter(7, scheduledDeparture)
+                .setParameter(8, scheduledDeparture.plusHours(3L).toLocalDateTime())
+                .setParameter(9, scheduledDeparture.plusHours(2L))
+                .setParameter(10, scheduledDeparture.plusHours(5L).toLocalDateTime())
+                .executeUpdate();
+        return entityManager.find(Timetable.class, flightId);
     }
 
     // -----------------------------------------------------------------------------------------------------------------
     @Autowired
-    private AirplaneRepository airplaneRepository;
+    private EntityManager entityManager;
 
     @Autowired
     private AirplaneDataRepository airplaneDataRepository;
-
-    @Autowired
-    private AirportRepository airportRepository;
 
     @Autowired
     private AirportDataRepository airportDataRepository;
@@ -203,6 +273,4 @@ class _Repository_DataJpaTest_Fixtures {
     @Autowired
     private TicketRepository ticketRepository;
 
-    @Autowired
-    private TimetableRepository timetableRepository;
 }

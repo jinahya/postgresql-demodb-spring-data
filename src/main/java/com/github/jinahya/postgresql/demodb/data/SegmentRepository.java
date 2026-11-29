@@ -45,7 +45,7 @@ public interface SegmentRepository
      *                 {@code null}.
      * @return a list of the segments of {@code ticketNo}, by flight id; empty if there is none.
      */
-    List<Segment> findAllByTicketNoOrderByFlightIdAsc(String ticketNo);
+    List<Segment> findAllByIdTicketNoOrderByIdFlightIdAsc(String ticketNo);
 
     /**
      * Selects each fare conditions with the cheapest, the average and the dearest price paid for a

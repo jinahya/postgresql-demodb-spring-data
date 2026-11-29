@@ -1,7 +1,7 @@
 package com.github.jinahya.postgresql.demodb.data;
 
 import com.github.jinahya.postgresql.demodb.persistence.BoardingPass;
-import com.github.jinahya.postgresql.demodb.persistence.BoardingPassId;
+import com.github.jinahya.postgresql.demodb.persistence.SegmentId;
 import com.github.jinahya.postgresql.demodb.persistence.Flight;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -24,13 +24,13 @@ import static org.assertj.core.api.Assertions.tuple;
  * @see BoardingPassRepository_SpringBootIT
  */
 class BoardingPassRepository_DataJpaTest
-        extends _Repository_DataJpaTest<BoardingPassRepository, BoardingPass, BoardingPassId> {
+        extends _Repository_DataJpaTest<BoardingPassRepository, BoardingPass, SegmentId> {
 
     /**
      * Creates a new instance.
      */
     BoardingPassRepository_DataJpaTest() {
-        super(BoardingPassRepository.class, BoardingPass.class, BoardingPassId.class);
+        super(BoardingPassRepository.class, BoardingPass.class, SegmentId.class);
     }
 
     // -----------------------------------------------------------------------------------------------------------------
@@ -76,7 +76,7 @@ class BoardingPassRepository_DataJpaTest
 
     /**
      * Tests
-     * {@link BoardingPassRepository#findAllByFlightIdOrderByBoardingNoAscTicketNoAsc(Integer)}
+     * {@link BoardingPassRepository#findAllByIdFlightIdOrderByBoardingNoAscIdTicketNoAsc(Integer)}
      * ({@code DEMODB_BOARDING_PASSES_B_01}).
      */
     @Nested
@@ -87,7 +87,7 @@ class BoardingPassRepository_DataJpaTest
          */
         @Test
         void _Empty_Unknown() {
-            final var found = repositoryInstance().findAllByFlightIdOrderByBoardingNoAscTicketNoAsc(
+            final var found = repositoryInstance().findAllByIdFlightIdOrderByBoardingNoAscIdTicketNoAsc(
                     fixtures().flight().getFlightId());
             assertThat(found).isEmpty();
         }
@@ -104,7 +104,7 @@ class BoardingPassRepository_DataJpaTest
             final var notBoarded = savePass(flight, "3A", null);
             final var first = savePass(flight, "1A", 1);
             final var other = savePass(fixtures().flight(), "1A", 1);
-            final var found = repositoryInstance().findAllByFlightIdOrderByBoardingNoAscTicketNoAsc(
+            final var found = repositoryInstance().findAllByIdFlightIdOrderByBoardingNoAscIdTicketNoAsc(
                     flight.getFlightId());
             assertThat(found)
                     .containsExactly(first, second, notBoarded)
@@ -121,7 +121,7 @@ class BoardingPassRepository_DataJpaTest
         @SuppressWarnings({"DataFlowIssue", "NullAway"})
         void _IllegalArgumentException_NullFlightId() {
             assertThatThrownBy(
-                    () -> repositoryInstance().findAllByFlightIdOrderByBoardingNoAscTicketNoAsc(
+                    () -> repositoryInstance().findAllByIdFlightIdOrderByBoardingNoAscIdTicketNoAsc(
                             null))
                     .isInstanceOf(IllegalArgumentException.class);
         }

@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.data;
 
+import java.time.ZoneId;
 import com.github.jinahya.postgresql.demodb.persistence.AirportData;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -38,7 +39,7 @@ class AirportDataRepository_SpringBootIT
     // ----------------------------------------------------------------------------------------------------- exercises
 
     /**
-     * Tests {@link AirportDataRepository#findAllByTimezoneOrderByAirportCodeAsc(String)}
+     * Tests {@link AirportDataRepository#findAllByTimezoneOrderByAirportCodeAsc(ZoneId.of(String))}
      * ({@code DEMODB_AIRPORTS_DATA_B_01}).
      */
     @Nested
@@ -51,13 +52,13 @@ class AirportDataRepository_SpringBootIT
         @Test
         void __Exercise() {
             final var found =
-                    repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc("Europe/Moscow");
+                    repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(ZoneId.of("Europe/Moscow"));
             assertThat(found).hasSize(65);
             assertThat(found.subList(0, 10))
                     .extracting(AirportData::getAirportCode)
                     .containsExactly("AAQ", "AER", "AMV", "ARH", "BKA", "BWO", "BZK", "CEE", "CKL",
                                      "CSH");
-            assertThat(found.getFirst().getAirportName()).contains("\"en\": \"Vityazevo\"");
+            assertThat(found.getFirst().getAirportName("en")).isEqualTo("Vityazevo");
         }
 
         /**
@@ -68,7 +69,7 @@ class AirportDataRepository_SpringBootIT
         @ValueSource(strings = {"Europe/Moscow", "Asia/Seoul", "America/New_York"})
         @ParameterizedTest
         void __(final String timezone) {
-            final var found = repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(timezone);
+            final var found = repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(ZoneId.of(timezone));
             assertThat(found)
                     .isNotEmpty()
                     .allSatisfy(a -> assertThat(a.getTimezone()).isEqualTo(timezone))
@@ -103,7 +104,7 @@ class AirportDataRepository_SpringBootIT
             final var page =
                     repositoryInstance().selectAirportCountsByTimezone(PageRequest.of(0, 10));
             assertThat(page.getContent())
-                    .extracting(column("timezone", String.class), column("airports", Long.class))
+                    .extracting(column("timezone", ZoneId.class).andThen(ZoneId::getId), column("airports", Long.class))
                     .containsExactly(
                             tuple("America/New_York", 366L),
                             tuple("America/Chicago", 296L),
@@ -129,12 +130,12 @@ class AirportDataRepository_SpringBootIT
                     .isNotEmpty()
                     .isSortedAccordingTo(
                             Comparator.comparing(column("airports", Long.class)).reversed()
-                                    .thenComparing(column("timezone", String.class)))
+                                    .thenComparing(column("timezone", ZoneId.class).andThen(ZoneId::getId)))
                     .allSatisfy(t -> {
-                        final var timezone = t.get("timezone", String.class);
+                        final var timezone = t.get("timezone", ZoneId.class).getId();
                         assertThat(
                                 (long) repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(
-                                        timezone).size())
+                                        ZoneId.of(timezone)).size())
                                 .as("airports in %s", timezone)
                                 .isEqualTo(t.get("airports", Long.class));
                     });
