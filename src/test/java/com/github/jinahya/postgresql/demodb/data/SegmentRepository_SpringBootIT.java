@@ -18,12 +18,13 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.Assertions.within;
 
 /**
- * Tests {@link SegmentRepository} against the demonstration database, through {@link _Repository_SpringBootIT}.
+ * Tests {@link SegmentRepository} against the demonstration database, through
+ * {@link _Repository_SpringBootIT}.
  * <p>
- * See that class for the context and the transactions. The tests here only read: the expected rows are the ones
- * upstream's {@code segments_exercises_0N_*.sql} show. The base's own tests, such as its {@code findById} round
- * trips, run here too. Needs the database of {@code application.yaml} up, with the demonstration database loaded;
- * see that file.
+ * See that class for the context and the transactions. The tests here only read: the expected rows
+ * are the ones upstream's {@code segments_exercises_0N_*.sql} show. The base's own tests, such as
+ * its {@code findById} round trips, run here too. Needs the database of {@code application.yaml}
+ * up, with the demonstration database loaded; see that file.
  *
  * @see SegmentRepository_DataJpaTest
  */
@@ -40,18 +41,20 @@ class SegmentRepository_SpringBootIT
     // ----------------------------------------------------------------------------------------------------- exercises
 
     /**
-     * Tests {@link SegmentRepository#findAllByTicketNoOrderByFlightIdAsc(String)} ({@code DEMODB_SEGMENTS_B_01}).
+     * Tests {@link SegmentRepository#findAllByTicketNoOrderByFlightIdAsc(String)}
+     * ({@code DEMODB_SEGMENTS_B_01}).
      */
     @Nested
     class FindAllByTicketNoOrderByFlightIdAsc_Test {
 
         /**
-         * Asserts that the exercise's ticket, {@code 0005432000000}, finds its one segment, as the exercise's expected
-         * output shows.
+         * Asserts that the exercise's ticket, {@code 0005432000000}, finds its one segment, as the
+         * exercise's expected output shows.
          */
         @Test
         void __Exercise() {
-            final var found = repositoryInstance().findAllByTicketNoOrderByFlightIdAsc("0005432000000");
+            final var found =
+                    repositoryInstance().findAllByTicketNoOrderByFlightIdAsc("0005432000000");
             assertThat(found)
                     .extracting(Segment::getFlightId, Segment::getFareConditions)
                     .containsExactly(tuple(108, "Economy"));
@@ -92,60 +95,80 @@ class SegmentRepository_SpringBootIT
     class SelectPriceStatisticsByFareConditions_Test {
 
         /**
-         * Asserts that the three fare conditions come with their prices, by name, as the exercise's expected output
-         * shows, the average within a cent of the exercise's rounded one, three in all.
+         * Asserts that the three fare conditions come with their prices, by name, as the exercise's
+         * expected output shows, the average within a cent of the exercise's rounded one, three in
+         * all.
          */
         @Test
         void __Exercise() {
-            final var page = repositoryInstance().selectPriceStatisticsByFareConditions(Pageable.unpaged());
+            final var page =
+                    repositoryInstance().selectPriceStatisticsByFareConditions(Pageable.unpaged());
             assertThat(page.getContent())
                     .extracting(column("fareConditions", String.class))
                     .containsExactly("Business", "Comfort", "Economy");
             assertThat(page.getContent())
                     .satisfiesExactly(
                             t -> {
-                                assertThat(t.get("cheapest", BigDecimal.class)).isEqualByComparingTo("3500.00");
-                                assertThat(t.get("average", Number.class).doubleValue()).isCloseTo(11826.86, within(0.005));
-                                assertThat(t.get("dearest", BigDecimal.class)).isEqualByComparingTo("119500.00");
+                                assertThat(
+                                        t.get("cheapest", BigDecimal.class)).isEqualByComparingTo(
+                                        "3500.00");
+                                assertThat(t.get("average", Number.class).doubleValue()).isCloseTo(
+                                        11826.86, within(0.005));
+                                assertThat(t.get("dearest", BigDecimal.class)).isEqualByComparingTo(
+                                        "119500.00");
                             },
                             t -> {
-                                assertThat(t.get("cheapest", BigDecimal.class)).isEqualByComparingTo("2275.00");
-                                assertThat(t.get("average", Number.class).doubleValue()).isCloseTo(6422.43, within(0.005));
-                                assertThat(t.get("dearest", BigDecimal.class)).isEqualByComparingTo("65325.00");
+                                assertThat(
+                                        t.get("cheapest", BigDecimal.class)).isEqualByComparingTo(
+                                        "2275.00");
+                                assertThat(t.get("average", Number.class).doubleValue()).isCloseTo(
+                                        6422.43, within(0.005));
+                                assertThat(t.get("dearest", BigDecimal.class)).isEqualByComparingTo(
+                                        "65325.00");
                             },
                             t -> {
-                                assertThat(t.get("cheapest", BigDecimal.class)).isEqualByComparingTo("1750.00");
-                                assertThat(t.get("average", Number.class).doubleValue()).isCloseTo(5492.63, within(0.005));
-                                assertThat(t.get("dearest", BigDecimal.class)).isEqualByComparingTo("59750.00");
+                                assertThat(
+                                        t.get("cheapest", BigDecimal.class)).isEqualByComparingTo(
+                                        "1750.00");
+                                assertThat(t.get("average", Number.class).doubleValue()).isCloseTo(
+                                        5492.63, within(0.005));
+                                assertThat(t.get("dearest", BigDecimal.class)).isEqualByComparingTo(
+                                        "59750.00");
                             });
             assertThat(page.getTotalElements()).isEqualTo(3L);
         }
 
         /**
-         * Asserts that, for each fare conditions, the cheapest price is at most the average, which is at most the
-         * dearest.
+         * Asserts that, for each fare conditions, the cheapest price is at most the average, which
+         * is at most the dearest.
          */
         @Test
         void __() {
-            final var page = repositoryInstance().selectPriceStatisticsByFareConditions(Pageable.unpaged());
+            final var page =
+                    repositoryInstance().selectPriceStatisticsByFareConditions(Pageable.unpaged());
             assertThat(page.getContent())
                     .isNotEmpty()
                     .allSatisfy(t -> {
                         final var average = t.get("average", Number.class).doubleValue();
-                        assertThat(t.get("cheapest", BigDecimal.class).doubleValue()).isLessThanOrEqualTo(average);
-                        assertThat(t.get("dearest", BigDecimal.class).doubleValue()).isGreaterThanOrEqualTo(average);
+                        assertThat(t.get("cheapest", BigDecimal.class)
+                                           .doubleValue()).isLessThanOrEqualTo(average);
+                        assertThat(t.get("dearest", BigDecimal.class)
+                                           .doubleValue()).isGreaterThanOrEqualTo(average);
                     });
         }
 
         /**
-         * Asserts that pages of two walk the three fare conditions, as many in all as the count query says.
+         * Asserts that pages of two walk the three fare conditions, as many in all as the count
+         * query says.
          */
         @Test
         void __Paged() {
-            final var page0 = repositoryInstance().selectPriceStatisticsByFareConditions(PageRequest.of(0, 2));
+            final var page0 = repositoryInstance().selectPriceStatisticsByFareConditions(
+                    PageRequest.of(0, 2));
             assertThat(page0.getContent()).hasSize(2);
             assertThat(page0.getTotalElements()).isEqualTo(3L);
-            final var page1 = repositoryInstance().selectPriceStatisticsByFareConditions(page0.nextPageable());
+            final var page1 = repositoryInstance().selectPriceStatisticsByFareConditions(
+                    page0.nextPageable());
             assertThat(page1.getContent())
                     .extracting(column("fareConditions", String.class))
                     .containsExactly("Economy");
@@ -158,7 +181,8 @@ class SegmentRepository_SpringBootIT
         @Test
         @SuppressWarnings({"DataFlowIssue", "NullAway"})
         void _IllegalArgumentException_NullPageable() {
-            assertThatThrownBy(() -> repositoryInstance().selectPriceStatisticsByFareConditions(null))
+            assertThatThrownBy(
+                    () -> repositoryInstance().selectPriceStatisticsByFareConditions(null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }

@@ -15,12 +15,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 /**
- * Tests {@link TimetableRepository} against the demonstration database, through {@link _Repository_SpringBootIT}.
+ * Tests {@link TimetableRepository} against the demonstration database, through
+ * {@link _Repository_SpringBootIT}.
  * <p>
- * See that class for the context and the transactions. The tests here only read: the expected rows are the ones
- * upstream's {@code timetable_exercises_0N_*.sql} show. The base's own tests, such as its {@code findById} round
- * trips, run here too. Needs the database of {@code application.yaml} up, with the demonstration database loaded;
- * see that file.
+ * See that class for the context and the transactions. The tests here only read: the expected rows
+ * are the ones upstream's {@code timetable_exercises_0N_*.sql} show. The base's own tests, such as
+ * its {@code findById} round trips, run here too. Needs the database of {@code application.yaml}
+ * up, with the demonstration database loaded; see that file.
  *
  * @see TimetableRepository_DataJpaTest
  */
@@ -30,7 +31,8 @@ class TimetableRepository_SpringBootIT
     /**
      * The database's {@code bookings.now()}, the instant the exercises take for the present.
      */
-    private static final OffsetDateTime NOW = OffsetDateTime.of(2025, 12, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+    private static final OffsetDateTime NOW =
+            OffsetDateTime.of(2025, 12, 1, 0, 0, 0, 0, ZoneOffset.UTC);
 
     /**
      * Creates a new instance.
@@ -43,15 +45,17 @@ class TimetableRepository_SpringBootIT
 
     /**
      * Tests
-     * {@link TimetableRepository#findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(String, OffsetDateTime, OffsetDateTime)}
-     * ({@code DEMODB_TIMETABLE_B_01}).
+     * {@link
+     * TimetableRepository#findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(String,
+     * OffsetDateTime, OffsetDateTime)} ({@code DEMODB_TIMETABLE_B_01}).
      */
     @Nested
     class FindAllByDepartureAirportAndScheduledDepartureBetween_Test {
 
         /**
          * Asserts that the exercise's airport, Sheremetyevo, {@code SVO}, and the 24 hours from
-         * {@code bookings.now()} find the five flights the exercise's expected output shows, by scheduled departure.
+         * {@code bookings.now()} find the five flights the exercise's expected output shows, by
+         * scheduled departure.
          */
         @Test
         void __Exercise() {
@@ -59,8 +63,10 @@ class TimetableRepository_SpringBootIT
                     .findAllByDepartureAirportAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(
                             "SVO", NOW, NOW.plusHours(24L));
             assertThat(found)
-                    .extracting(Timetable::getFlightId, Timetable::getRouteNo, Timetable::getArrivalAirport,
-                                t -> t.getScheduledDepartureLocal().toString(), Timetable::getStatus)
+                    .extracting(Timetable::getFlightId, Timetable::getRouteNo,
+                                Timetable::getArrivalAirport,
+                                t -> t.getScheduledDepartureLocal().toString(),
+                                Timetable::getStatus)
                     .containsExactly(
                             tuple(11120, "PG0012", "UFA", "2025-12-01T13:55", "On Time"),
                             tuple(11121, "PG0034", "SVX", "2025-12-01T14:05", "On Time"),
@@ -70,8 +76,9 @@ class TimetableRepository_SpringBootIT
         }
 
         /**
-         * Asserts that an airport and a day find flights from that airport scheduled in that day only, sorted by
-         * scheduled departure, each departing in Moscow's local time three hours after UTC.
+         * Asserts that an airport and a day find flights from that airport scheduled in that day
+         * only, sorted by scheduled departure, each departing in Moscow's local time three hours
+         * after UTC.
          *
          * @param departureAirport the airport's code.
          */
@@ -85,9 +92,11 @@ class TimetableRepository_SpringBootIT
                     .isNotEmpty()
                     .allSatisfy(t -> {
                         assertThat(t.getDepartureAirport()).isEqualTo(departureAirport);
-                        assertThat(t.getScheduledDeparture()).isAfterOrEqualTo(NOW).isBefore(NOW.plusDays(1L));
+                        assertThat(t.getScheduledDeparture()).isAfterOrEqualTo(NOW)
+                                .isBefore(NOW.plusDays(1L));
                         assertThat(t.getScheduledDepartureLocal())
-                                .isEqualTo(t.getScheduledDeparture().atZoneSameInstant(ZoneOffset.ofHours(3))
+                                .isEqualTo(t.getScheduledDeparture()
+                                                   .atZoneSameInstant(ZoneOffset.ofHours(3))
                                                    .toLocalDateTime());
                     })
                     .isSortedAccordingTo(Comparator.comparing(Timetable::getScheduledDeparture));
@@ -116,7 +125,8 @@ class TimetableRepository_SpringBootIT
     }
 
     /**
-     * Tests {@link TimetableRepository#countDepartingOnAnotherLocalDay()} ({@code DEMODB_TIMETABLE_I_01}).
+     * Tests {@link TimetableRepository#countDepartingOnAnotherLocalDay()}
+     * ({@code DEMODB_TIMETABLE_I_01}).
      */
     @Nested
     class CountDepartingOnAnotherLocalDay_Test {
@@ -130,8 +140,8 @@ class TimetableRepository_SpringBootIT
         }
 
         /**
-         * Asserts that the count is positive and less than every flight: some flights depart on another local day,
-         * and not all of them.
+         * Asserts that the count is positive and less than every flight: some flights depart on
+         * another local day, and not all of them.
          */
         @Test
         void __() {

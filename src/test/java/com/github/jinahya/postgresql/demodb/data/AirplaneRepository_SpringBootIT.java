@@ -13,12 +13,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 /**
- * Tests {@link AirplaneRepository} against the demonstration database, through {@link _Repository_SpringBootIT}.
+ * Tests {@link AirplaneRepository} against the demonstration database, through
+ * {@link _Repository_SpringBootIT}.
  * <p>
- * See that class for the context and the transactions. The tests here only read: the expected rows are the ones
- * upstream's {@code airplanes_exercises_0N_*.sql} show. The base's own tests, such as its {@code findById} round
- * trips, run here too. Needs the database of {@code application.yaml} up, with the demonstration database loaded;
- * see that file.
+ * See that class for the context and the transactions. The tests here only read: the expected rows
+ * are the ones upstream's {@code airplanes_exercises_0N_*.sql} show. The base's own tests, such as
+ * its {@code findById} round trips, run here too. Needs the database of {@code application.yaml}
+ * up, with the demonstration database loaded; see that file.
  *
  * @see AirplaneRepository_DataJpaTest
  */
@@ -35,14 +36,15 @@ class AirplaneRepository_SpringBootIT
     // ----------------------------------------------------------------------------------------------------- exercises
 
     /**
-     * Tests {@link AirplaneRepository#findAllByOrderByAirplaneCodeAsc()} ({@code DEMODB_AIRPLANES_B_01}).
+     * Tests {@link AirplaneRepository#findAllByOrderByAirplaneCodeAsc()}
+     * ({@code DEMODB_AIRPLANES_B_01}).
      */
     @Nested
     class FindAllByOrderByAirplaneCodeAsc_Test {
 
         /**
-         * Asserts that the ten airplanes of the view are found, by code, with their models in English, as the
-         * exercise's expected output shows.
+         * Asserts that the ten airplanes of the view are found, by code, with their models in
+         * English, as the exercise's expected output shows.
          */
         @Test
         void __Exercise() {
@@ -75,14 +77,15 @@ class AirplaneRepository_SpringBootIT
     }
 
     /**
-     * Tests {@link AirplaneRepository#selectAirplaneCountsByMaker(Pageable)} ({@code DEMODB_AIRPLANES_I_01}).
+     * Tests {@link AirplaneRepository#selectAirplaneCountsByMaker(Pageable)}
+     * ({@code DEMODB_AIRPLANES_I_01}).
      */
     @Nested
     class SelectAirplaneCountsByMaker_Test {
 
         /**
-         * Asserts that the four makers come with their counts, the most airplanes first and then by name, as the
-         * exercise's expected output shows, four in all.
+         * Asserts that the four makers come with their counts, the most airplanes first and then by
+         * name, as the exercise's expected output shows, four in all.
          */
         @Test
         void __Exercise() {
@@ -98,8 +101,8 @@ class AirplaneRepository_SpringBootIT
         }
 
         /**
-         * Asserts that each maker's count is the number of airplanes whose model starts with the maker's name, and
-         * that the counts add up to every airplane.
+         * Asserts that each maker's count is the number of airplanes whose model starts with the
+         * maker's name, and that the counts add up to every airplane.
          */
         @Test
         void __() {
@@ -109,23 +112,29 @@ class AirplaneRepository_SpringBootIT
                     .isNotEmpty()
                     .allSatisfy(t -> {
                         final var maker = t.get("maker", String.class);
-                        assertThat(airplanes.stream().filter(a -> a.getModel().startsWith(maker + ' ')).count())
+                        assertThat(
+                                airplanes.stream().filter(a -> a.getModel().startsWith(maker + ' '))
+                                        .count())
                                 .as("airplanes of %s", maker)
                                 .isEqualTo(t.get("airplanes", Long.class));
                     });
-            assertThat(page.getContent().stream().mapToLong(column("airplanes", Long.class)::apply).sum())
+            assertThat(page.getContent().stream().mapToLong(column("airplanes", Long.class)::apply)
+                               .sum())
                     .isEqualTo(airplanes.size());
         }
 
         /**
-         * Asserts that pages of three walk the four makers, as many in all as the count query says.
+         * Asserts that pages of three walk the four makers, as many in all as the count query
+         * says.
          */
         @Test
         void __Paged() {
-            final var page0 = repositoryInstance().selectAirplaneCountsByMaker(PageRequest.of(0, 3));
+            final var page0 =
+                    repositoryInstance().selectAirplaneCountsByMaker(PageRequest.of(0, 3));
             assertThat(page0.getContent()).hasSize(3);
             assertThat(page0.getTotalElements()).isEqualTo(4L);
-            final var page1 = repositoryInstance().selectAirplaneCountsByMaker(page0.nextPageable());
+            final var page1 =
+                    repositoryInstance().selectAirplaneCountsByMaker(page0.nextPageable());
             assertThat(page1.getContent())
                     .extracting(column("maker", String.class))
                     .containsExactly("Embraer");

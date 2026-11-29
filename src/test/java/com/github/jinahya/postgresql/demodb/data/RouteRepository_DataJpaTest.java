@@ -18,13 +18,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Tests {@link RouteRepository} in a JPA slice, over an embedded H2, through {@link _Repository_DataJpaTest}.
+ * Tests {@link RouteRepository} in a JPA slice, over an embedded H2, through
+ * {@link _Repository_DataJpaTest}.
  * <p>
- * See that class for how the slice is configured. Each test persists the airports, airplanes and routes it needs,
- * through the fixtures and the repository under test, with the route numbers and the validity periods it is about,
- * and the slice rolls them back when it ends. A route's id is what writes its number and its period, so a test
- * builds the id itself; the inherited read-only attributes over the same columns, and over the airports' codes,
- * are not loaded into a saved instance, so the tests assert through the ids and the associations.
+ * See that class for how the slice is configured. Each test persists the airports, airplanes and
+ * routes it needs, through the fixtures and the repository under test, with the route numbers and
+ * the validity periods it is about, and the slice rolls them back when it ends. A route's id is
+ * what writes its number and its period, so a test builds the id itself; the inherited read-only
+ * attributes over the same columns, and over the airports' codes, are not loaded into a saved
+ * instance, so the tests assert through the ids and the associations.
  *
  * @see RouteRepository_SpringBootIT
  */
@@ -32,8 +34,8 @@ class RouteRepository_DataJpaTest
         extends _Repository_DataJpaTest<RouteRepository, Route, RouteId> {
 
     /**
-     * A sort by validity; by the attribute's name, since the metamodel's {@code Route_.validity} is filled in only
-     * once the context is up, after this class is loaded.
+     * A sort by validity; by the attribute's name, since the metamodel's {@code Route_.validity} is
+     * filled in only once the context is up, after this class is loaded.
      */
     private static final Sort BY_VALIDITY = Sort.by(Sort.Direction.ASC, Route_.VALIDITY);
 
@@ -62,18 +64,21 @@ class RouteRepository_DataJpaTest
      * @return a {@code tstzrange} literal of {@code month}.
      */
     private static String validityOf(final YearMonth month) {
-        return "[" + month.atDay(1) + " 00:00:00+00," + month.plusMonths(1).atDay(1) + " 00:00:00+00)";
+        return "[" + month.atDay(1) + " 00:00:00+00," + month.plusMonths(1).atDay(1) +
+               " 00:00:00+00)";
     }
 
     /**
-     * Saves a randomized route of the specified number, valid in the specified month, from the specified airport.
+     * Saves a randomized route of the specified number, valid in the specified month, from the
+     * specified airport.
      *
      * @param routeNo   the route number.
      * @param month     the month of the validity.
      * @param departure the airport of departure.
      * @return the saved route, managed in the test's persistence context.
      */
-    private Route saveRoute(final String routeNo, final YearMonth month, final AirportData departure) {
+    private Route saveRoute(final String routeNo, final YearMonth month,
+                            final AirportData departure) {
         final var route = _Repository_DataJpaTest_Fixtures.randomized(Route.class);
         route.setRouteNo(routeNo);
         route.setValidity(validityOf(month));
@@ -93,8 +98,8 @@ class RouteRepository_DataJpaTest
     class FindById_Test {
 
         /**
-         * Saves a row through the fixtures, and asserts that finding it by its id returns that very instance, from
-         * the test's persistence context.
+         * Saves a row through the fixtures, and asserts that finding it by its id returns that very
+         * instance, from the test's persistence context.
          */
         @Test
         void _NotEmpty_Known() {
@@ -118,15 +123,16 @@ class RouteRepository_DataJpaTest
          */
         @Test
         void _Empty_Unknown() {
-            final var found = repositoryInstance().findAllByDepartureAirportOrderByRouteNoAscValidityAsc(
-                    fixtures().airportData().getAirportCode());
+            final var found =
+                    repositoryInstance().findAllByDepartureAirportOrderByRouteNoAscValidityAsc(
+                            fixtures().airportData().getAirportCode());
             assertThat(found).isEmpty();
         }
 
         /**
-         * Saves three routes from an airport, two of one number in two months and one of another number, and one
-         * route from another airport, and asserts that the airport finds the three, by number and then by validity,
-         * as the exercise sorts.
+         * Saves three routes from an airport, two of one number in two months and one of another
+         * number, and one route from another airport, and asserts that the airport finds the three,
+         * by number and then by validity, as the exercise sorts.
          */
         @Test
         void __() {
@@ -141,8 +147,9 @@ class RouteRepository_DataJpaTest
             final var lowerDecember = saveRoute(lower, december, departure);
             final var lowerNovember = saveRoute(lower, november, departure);
             final var other = saveRoute(randomRouteNo(), november, fixtures().airportData());
-            final var found = repositoryInstance().findAllByDepartureAirportOrderByRouteNoAscValidityAsc(
-                    departure.getAirportCode());
+            final var found =
+                    repositoryInstance().findAllByDepartureAirportOrderByRouteNoAscValidityAsc(
+                            departure.getAirportCode());
             assertThat(found)
                     .containsExactly(lowerNovember, lowerDecember, higherNovember)
                     .doesNotContain(other)
@@ -151,12 +158,15 @@ class RouteRepository_DataJpaTest
 
         /**
          * Asserts that a {@code null} airport is rejected before any query runs: the package is
-         * {@code @NullMarked}, so Spring Data checks the arguments, and throws {@link IllegalArgumentException}.
+         * {@code @NullMarked}, so Spring Data checks the arguments, and throws
+         * {@link IllegalArgumentException}.
          */
         @Test
         @SuppressWarnings({"DataFlowIssue", "NullAway"})
         void _IllegalArgumentException_NullDepartureAirport() {
-            assertThatThrownBy(() -> repositoryInstance().findAllByDepartureAirportOrderByRouteNoAscValidityAsc(null))
+            assertThatThrownBy(
+                    () -> repositoryInstance().findAllByDepartureAirportOrderByRouteNoAscValidityAsc(
+                            null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }
@@ -172,14 +182,16 @@ class RouteRepository_DataJpaTest
          */
         @Test
         void _Empty_Unknown() {
-            final var page = repositoryInstance().listByRouteNo(randomRouteNo(), Pageable.unpaged(BY_VALIDITY));
+            final var page = repositoryInstance().listByRouteNo(randomRouteNo(),
+                                                                Pageable.unpaged(BY_VALIDITY));
             assertThat(page).isEmpty();
             assertThat(page.getTotalElements()).isZero();
         }
 
         /**
-         * Saves a route number's periods in three months, out of order, and a period of another number, and asserts
-         * that the number lists its three periods, by validity as the exercise sorts.
+         * Saves a route number's periods in three months, out of order, and a period of another
+         * number, and asserts that the number lists its three periods, by validity as the exercise
+         * sorts.
          */
         @Test
         void __() {
@@ -190,7 +202,8 @@ class RouteRepository_DataJpaTest
             final var first = saveRoute(routeNo, start, departure);
             final var second = saveRoute(routeNo, start.plusMonths(1), departure);
             final var other = saveRoute(randomRouteNo(), start, departure);
-            final var page = repositoryInstance().listByRouteNo(routeNo, Pageable.unpaged(BY_VALIDITY));
+            final var page =
+                    repositoryInstance().listByRouteNo(routeNo, Pageable.unpaged(BY_VALIDITY));
             assertThat(page.getContent())
                     .containsExactly(first, second, third)
                     .doesNotContain(other)
@@ -198,8 +211,8 @@ class RouteRepository_DataJpaTest
         }
 
         /**
-         * Saves three periods of a route number, and asserts that pages of two by validity split them two and one,
-         * three in all, which the count query says.
+         * Saves three periods of a route number, and asserts that pages of two by validity split
+         * them two and one, three in all, which the count query says.
          */
         @Test
         void __Paged() {
@@ -208,7 +221,8 @@ class RouteRepository_DataJpaTest
             for (int i = 0; i < 3; i++) {
                 saveRoute(routeNo, YearMonth.of(2032, 1 + i), departure);
             }
-            final var page0 = repositoryInstance().listByRouteNo(routeNo, PageRequest.of(0, 2, BY_VALIDITY));
+            final var page0 =
+                    repositoryInstance().listByRouteNo(routeNo, PageRequest.of(0, 2, BY_VALIDITY));
             assertThat(page0.getContent()).hasSize(2);
             assertThat(page0.getTotalElements()).isEqualTo(3L);
             final var page1 = repositoryInstance().listByRouteNo(routeNo, page0.nextPageable());
@@ -217,7 +231,8 @@ class RouteRepository_DataJpaTest
         }
 
         /**
-         * Asserts that a {@code null} route number, and a {@code null} pageable, are rejected before any query runs.
+         * Asserts that a {@code null} route number, and a {@code null} pageable, are rejected
+         * before any query runs.
          */
         @Test
         @SuppressWarnings({"DataFlowIssue", "NullAway"})

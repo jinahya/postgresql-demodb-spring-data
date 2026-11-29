@@ -15,12 +15,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 /**
- * Tests {@link FlightRepository} in a JPA slice, over an embedded H2, through {@link _Repository_DataJpaTest}.
+ * Tests {@link FlightRepository} in a JPA slice, over an embedded H2, through
+ * {@link _Repository_DataJpaTest}.
  * <p>
- * See that class for how the slice is configured. Each test persists the flights it needs through the fixtures,
- * sets the route numbers and the scheduled departures it is about, and the slice rolls them back when it ends. The
- * departures are mid-month instants in UTC, so that the month a query takes out of them is the same whatever time
- * zone the H2 session has.
+ * See that class for how the slice is configured. Each test persists the flights it needs through
+ * the fixtures, sets the route numbers and the scheduled departures it is about, and the slice
+ * rolls them back when it ends. The departures are mid-month instants in UTC, so that the month a
+ * query takes out of them is the same whatever time zone the H2 session has.
  *
  * @see FlightRepository_SpringBootIT
  */
@@ -54,13 +55,14 @@ class FlightRepository_DataJpaTest
      * @param hour  the hour.
      * @return the instant.
      */
-    private static OffsetDateTime utc(final int year, final int month, final int day, final int hour) {
+    private static OffsetDateTime utc(final int year, final int month, final int day,
+                                      final int hour) {
         return OffsetDateTime.of(year, month, day, hour, 0, 0, 0, ZoneOffset.UTC);
     }
 
     /**
-     * Saves a randomized flight of the specified route scheduled to depart at the specified instant, and to arrive
-     * two hours later, with no actual times.
+     * Saves a randomized flight of the specified route scheduled to depart at the specified
+     * instant, and to arrive two hours later, with no actual times.
      *
      * @param routeNo   the route number.
      * @param departure the scheduled departure.
@@ -85,8 +87,8 @@ class FlightRepository_DataJpaTest
     class FindById_Test {
 
         /**
-         * Saves a row through the fixtures, and asserts that finding it by its id returns that very instance, from
-         * the test's persistence context.
+         * Saves a row through the fixtures, and asserts that finding it by its id returns that very
+         * instance, from the test's persistence context.
          */
         @Test
         void _NotEmpty_Known() {
@@ -100,8 +102,9 @@ class FlightRepository_DataJpaTest
 
     /**
      * Tests
-     * {@link FlightRepository#findAllByRouteNoAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(String, OffsetDateTime, OffsetDateTime)}
-     * ({@code DEMODB_FLIGHTS_B_01}).
+     * {@link
+     * FlightRepository#findAllByRouteNoAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(String,
+     * OffsetDateTime, OffsetDateTime)} ({@code DEMODB_FLIGHTS_B_01}).
      */
     @Nested
     class FindAllByRouteNoAndScheduledDepartureBetween_Test {
@@ -118,9 +121,9 @@ class FlightRepository_DataJpaTest
         }
 
         /**
-         * Saves three flights of a route in October, out of order, one in November, and one of another route in
-         * October, and asserts that the route and October find the three, those very instances, by scheduled
-         * departure as the exercise sorts, the month's end excluded.
+         * Saves three flights of a route in October, out of order, one in November, and one of
+         * another route in October, and asserts that the route and October find the three, those
+         * very instances, by scheduled departure as the exercise sorts, the month's end excluded.
          */
         @Test
         void __() {
@@ -141,7 +144,8 @@ class FlightRepository_DataJpaTest
 
         /**
          * Asserts that a {@code null} argument is rejected before any query runs: the package is
-         * {@code @NullMarked}, so Spring Data checks the arguments, and throws {@link IllegalArgumentException}.
+         * {@code @NullMarked}, so Spring Data checks the arguments, and throws
+         * {@link IllegalArgumentException}.
          */
         @Test
         @SuppressWarnings({"DataFlowIssue", "NullAway"})
@@ -163,14 +167,15 @@ class FlightRepository_DataJpaTest
     }
 
     /**
-     * Tests {@link FlightRepository#selectFlightCountsByMonth(Pageable)} ({@code DEMODB_FLIGHTS_I_01}).
+     * Tests {@link FlightRepository#selectFlightCountsByMonth(Pageable)}
+     * ({@code DEMODB_FLIGHTS_I_01}).
      */
     @Nested
     class SelectFlightCountsByMonth_Test {
 
         /**
-         * Saves two flights in one month and one in another, later, month, and asserts that the two months are
-         * selected with their counts, by month as the exercise sorts.
+         * Saves two flights in one month and one in another, later, month, and asserts that the two
+         * months are selected with their counts, by month as the exercise sorts.
          */
         @Test
         void __() {
@@ -184,8 +189,8 @@ class FlightRepository_DataJpaTest
         }
 
         /**
-         * Saves a flight in each of three months, and asserts that pages of two split the months two and one, three
-         * in all, which the count query says.
+         * Saves a flight in each of three months, and asserts that pages of two split the months
+         * two and one, three in all, which the count query says.
          */
         @Test
         void __Paged() {

@@ -15,12 +15,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 /**
- * Tests {@link AirportDataRepository} against the demonstration database, through {@link _Repository_SpringBootIT}.
+ * Tests {@link AirportDataRepository} against the demonstration database, through
+ * {@link _Repository_SpringBootIT}.
  * <p>
- * See that class for the context and the transactions. The tests here only read: the expected rows are the ones
- * upstream's {@code airports_data_exercises_0N_*.sql} show. The base's own tests, such as its {@code findById}
- * round trips, run here too. Needs the database of {@code application.yaml} up, with the demonstration database
- * loaded; see that file.
+ * See that class for the context and the transactions. The tests here only read: the expected rows
+ * are the ones upstream's {@code airports_data_exercises_0N_*.sql} show. The base's own tests, such
+ * as its {@code findById} round trips, run here too. Needs the database of {@code application.yaml}
+ * up, with the demonstration database loaded; see that file.
  *
  * @see AirportDataRepository_DataJpaTest
  */
@@ -44,16 +45,18 @@ class AirportDataRepository_SpringBootIT
     class FindAllByTimezoneOrderByAirportCodeAsc_Test {
 
         /**
-         * Asserts that the exercise's time zone, {@code Europe/Moscow}, finds the sixty-five airports the exercise's
-         * expected output shows, the first ten by code.
+         * Asserts that the exercise's time zone, {@code Europe/Moscow}, finds the sixty-five
+         * airports the exercise's expected output shows, the first ten by code.
          */
         @Test
         void __Exercise() {
-            final var found = repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc("Europe/Moscow");
+            final var found =
+                    repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc("Europe/Moscow");
             assertThat(found).hasSize(65);
             assertThat(found.subList(0, 10))
                     .extracting(AirportData::getAirportCode)
-                    .containsExactly("AAQ", "AER", "AMV", "ARH", "BKA", "BWO", "BZK", "CEE", "CKL", "CSH");
+                    .containsExactly("AAQ", "AER", "AMV", "ARH", "BKA", "BWO", "BZK", "CEE", "CKL",
+                                     "CSH");
             assertThat(found.getFirst().getAirportName()).contains("\"en\": \"Vityazevo\"");
         }
 
@@ -78,7 +81,8 @@ class AirportDataRepository_SpringBootIT
         @Test
         @SuppressWarnings({"DataFlowIssue", "NullAway"})
         void _IllegalArgumentException_NullTimezone() {
-            assertThatThrownBy(() -> repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(null))
+            assertThatThrownBy(
+                    () -> repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }
@@ -91,12 +95,13 @@ class AirportDataRepository_SpringBootIT
     class SelectAirportCountsByTimezone_Test {
 
         /**
-         * Asserts that the first page of ten holds the ten time zones with the most airports, with their counts, as
-         * the exercise's expected output shows.
+         * Asserts that the first page of ten holds the ten time zones with the most airports, with
+         * their counts, as the exercise's expected output shows.
          */
         @Test
         void __Exercise() {
-            final var page = repositoryInstance().selectAirportCountsByTimezone(PageRequest.of(0, 10));
+            final var page =
+                    repositoryInstance().selectAirportCountsByTimezone(PageRequest.of(0, 10));
             assertThat(page.getContent())
                     .extracting(column("timezone", String.class), column("airports", Long.class))
                     .containsExactly(
@@ -113,38 +118,47 @@ class AirportDataRepository_SpringBootIT
         }
 
         /**
-         * Asserts that each time zone's count is the number of airports the derived query finds in it, and that the
-         * page is sorted by the count, the most first, then by the zone.
+         * Asserts that each time zone's count is the number of airports the derived query finds in
+         * it, and that the page is sorted by the count, the most first, then by the zone.
          */
         @Test
         void __() {
-            final var page = repositoryInstance().selectAirportCountsByTimezone(PageRequest.of(0, 20));
+            final var page =
+                    repositoryInstance().selectAirportCountsByTimezone(PageRequest.of(0, 20));
             assertThat(page.getContent())
                     .isNotEmpty()
-                    .isSortedAccordingTo(Comparator.comparing(column("airports", Long.class)).reversed()
-                                                 .thenComparing(column("timezone", String.class)))
+                    .isSortedAccordingTo(
+                            Comparator.comparing(column("airports", Long.class)).reversed()
+                                    .thenComparing(column("timezone", String.class)))
                     .allSatisfy(t -> {
                         final var timezone = t.get("timezone", String.class);
-                        assertThat((long) repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(timezone).size())
+                        assertThat(
+                                (long) repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(
+                                        timezone).size())
                                 .as("airports in %s", timezone)
                                 .isEqualTo(t.get("airports", Long.class));
                     });
         }
 
         /**
-         * Asserts that the second page of ten goes on from the first, that the pages hold as many time zones in all
-         * as the count query says, and that the sum of every count is every airport.
+         * Asserts that the second page of ten goes on from the first, that the pages hold as many
+         * time zones in all as the count query says, and that the sum of every count is every
+         * airport.
          */
         @Test
         void __Paged() {
-            final var page0 = repositoryInstance().selectAirportCountsByTimezone(PageRequest.of(0, 10));
-            final var page1 = repositoryInstance().selectAirportCountsByTimezone(page0.nextPageable());
+            final var page0 =
+                    repositoryInstance().selectAirportCountsByTimezone(PageRequest.of(0, 10));
+            final var page1 =
+                    repositoryInstance().selectAirportCountsByTimezone(page0.nextPageable());
             assertThat(page1.getContent())
                     .hasSize(10)
-                    .allSatisfy(t -> assertThat(t.get("airports", Long.class)).isLessThanOrEqualTo(106L));
+                    .allSatisfy(t -> assertThat(t.get("airports", Long.class)).isLessThanOrEqualTo(
+                            106L));
             final var all = repositoryInstance().selectAirportCountsByTimezone(Pageable.unpaged());
             assertThat(page0.getTotalElements()).isEqualTo(all.getContent().size());
-            assertThat(all.getContent().stream().mapToLong(column("airports", Long.class)::apply).sum())
+            assertThat(all.getContent().stream().mapToLong(column("airports", Long.class)::apply)
+                               .sum())
                     .isEqualTo(repositoryInstance().count());
         }
 

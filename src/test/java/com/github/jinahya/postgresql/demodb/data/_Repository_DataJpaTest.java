@@ -12,9 +12,9 @@ import org.springframework.test.context.ActiveProfiles;
  * The base of the tests that run a repository in a JPA slice, over an embedded H2.
  * <p>
  * The {@code h2} profile ({@code application-h2.yaml}) replaces the PostgreSQL datasource of
- * {@code application.yaml} with an embedded H2 in PostgreSQL mode, the mode upstream's own in-memory
- * unit runs on, rather than the H2 a bare {@code @DataJpaTest} would swap in, which runs in H2's own
- * mode. The JPA settings of {@code application.yaml} still apply, so the H2 would get
+ * {@code application.yaml} with an embedded H2 in PostgreSQL mode, the mode upstream's own
+ * in-memory unit runs on, rather than the H2 a bare {@code @DataJpaTest} would swap in, which runs
+ * in H2's own mode. The JPA settings of {@code application.yaml} still apply, so the H2 would get
  * {@code ddl-auto: none} and {@code PostgreSQLDialect}, and hold no tables.
  * {@link _Repository_DataJpaTest_Configuration} overrides those, so the tests of a subclass run
  * against a schema generated from the entities. It also turns off the {@code show_sql} that

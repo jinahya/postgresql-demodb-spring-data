@@ -44,12 +44,14 @@ abstract class __Repository_TestBase<T extends _Repository<U, V>, U, V> {
     // ----------------------------------------------------------------------------------------------------------- tuple
 
     /**
-     * Returns a function which reads the column of the specified alias from a {@link Tuple}, as the specified type.
+     * Returns a function which reads the column of the specified alias from a {@link Tuple}, as the
+     * specified type.
      * <p>
-     * A query method whose result is not an entity returns tuples, each column read by the alias the query gives it;
-     * this names the read once, for {@code extracting(..)}, {@code Comparator.comparing(..)} and the like.
-     * {@link Tuple#get(String, Class)} fails if the value is not of the type, so give the type the provider returns
-     * ({@link Long} for a {@code COUNT}, for example).
+     * A query method whose result is not an entity returns tuples, each column read by the alias
+     * the query gives it; this names the read once, for {@code extracting(..)},
+     * {@code Comparator.comparing(..)} and the like. {@link Tuple#get(String, Class)} fails if the
+     * value is not of the type, so give the type the provider returns ({@link Long} for a
+     * {@code COUNT}, for example).
      *
      * @param alias the alias of the column.
      * @param type  the type of the column's value.
@@ -64,8 +66,8 @@ abstract class __Repository_TestBase<T extends _Repository<U, V>, U, V> {
     }
 
     /**
-     * Returns a function which reads the entity of the specified alias from a {@link Tuple}, and applies the specified
-     * function to it, for an attribute of an entity the query selects whole
+     * Returns a function which reads the entity of the specified alias from a {@link Tuple}, and
+     * applies the specified function to it, for an attribute of an entity the query selects whole
      * ({@code column("actor", Actor.class, Actor::getActorId)}).
      *
      * @param alias  the alias of the entity.
@@ -73,7 +75,8 @@ abstract class __Repository_TestBase<T extends _Repository<U, V>, U, V> {
      * @param getter the function to apply to the entity.
      * @param <E>    the type of the entity.
      * @param <X>    the type of the result of {@code getter}.
-     * @return a function which reads the {@code alias} entity of a tuple and applies {@code getter} to it.
+     * @return a function which reads the {@code alias} entity of a tuple and applies {@code getter}
+     *         to it.
      * @see #column(String, Class)
      */
     static <E, X> Function<Tuple, X> column(final String alias, final Class<E> type,
@@ -83,17 +86,18 @@ abstract class __Repository_TestBase<T extends _Repository<U, V>, U, V> {
     }
 
     /**
-     * Returns a function which reads the numeric column of the specified alias from a {@link Tuple}, as a
-     * {@link Long}.
+     * Returns a function which reads the numeric column of the specified alias from a
+     * {@link Tuple}, as a {@link Long}.
      * <p>
-     * A native query's numbers come back as the JDBC driver types them, which differ from a database to another
-     * (PostgreSQL gives a {@code COUNT} as a {@link Long} and a {@code NUMERIC} as a {@link java.math.BigDecimal},
-     * H2 the same but a {@code SUM} of integers as a {@link Long}, and so on); reading the value as a {@link Number}
-     * and taking its {@code long} makes one assertion hold on both.
+     * A native query's numbers come back as the JDBC driver types them, which differ from a
+     * database to another (PostgreSQL gives a {@code COUNT} as a {@link Long} and a {@code NUMERIC}
+     * as a {@link java.math.BigDecimal}, H2 the same but a {@code SUM} of integers as a
+     * {@link Long}, and so on); reading the value as a {@link Number} and taking its {@code long}
+     * makes one assertion hold on both.
      *
      * @param alias the alias of the column.
-     * @return a function which reads the {@code alias} column of a tuple as a {@code Long}; {@code null} for
-     *         {@code NULL}.
+     * @return a function which reads the {@code alias} column of a tuple as a {@code Long};
+     *         {@code null} for {@code NULL}.
      * @see #intColumn(String)
      */
     static Function<Tuple, Long> longColumn(final String alias) {
@@ -105,12 +109,12 @@ abstract class __Repository_TestBase<T extends _Repository<U, V>, U, V> {
     }
 
     /**
-     * Returns a function which reads the numeric column of the specified alias from a {@link Tuple}, as an
-     * {@link Integer}, for the reason {@link #longColumn(String)} gives.
+     * Returns a function which reads the numeric column of the specified alias from a
+     * {@link Tuple}, as an {@link Integer}, for the reason {@link #longColumn(String)} gives.
      *
      * @param alias the alias of the column.
-     * @return a function which reads the {@code alias} column of a tuple as an {@code Integer}; {@code null} for
-     *         {@code NULL}.
+     * @return a function which reads the {@code alias} column of a tuple as an {@code Integer};
+     *         {@code null} for {@code NULL}.
      */
     static Function<Tuple, Integer> intColumn(final String alias) {
         Objects.requireNonNull(alias, "alias is null");

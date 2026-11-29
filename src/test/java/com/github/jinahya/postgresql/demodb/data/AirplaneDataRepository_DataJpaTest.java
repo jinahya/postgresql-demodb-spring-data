@@ -14,11 +14,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 /**
- * Tests {@link AirplaneDataRepository} in a JPA slice, over an embedded H2, through {@link _Repository_DataJpaTest}.
+ * Tests {@link AirplaneDataRepository} in a JPA slice, over an embedded H2, through
+ * {@link _Repository_DataJpaTest}.
  * <p>
- * See that class for how the slice is configured. Each test persists the airplanes it needs through the fixtures,
- * sets the attributes it is about, and the slice rolls them back when it ends, so a test starts over an empty table
- * and can count what it finds.
+ * See that class for how the slice is configured. Each test persists the airplanes it needs through
+ * the fixtures, sets the attributes it is about, and the slice rolls them back when it ends, so a
+ * test starts over an empty table and can count what it finds.
  *
  * @see AirplaneDataRepository_SpringBootIT
  */
@@ -57,8 +58,8 @@ class AirplaneDataRepository_DataJpaTest
     class FindById_Test {
 
         /**
-         * Saves a row through the fixtures, and asserts that finding it by its id returns that very instance, from
-         * the test's persistence context.
+         * Saves a row through the fixtures, and asserts that finding it by its id returns that very
+         * instance, from the test's persistence context.
          */
         @Test
         void _NotEmpty_Known() {
@@ -71,7 +72,8 @@ class AirplaneDataRepository_DataJpaTest
     // ----------------------------------------------------------------------------------------------------- exercises
 
     /**
-     * Tests {@link AirplaneDataRepository#findAllByOrderByAirplaneCodeAsc()} ({@code DEMODB_AIRPLANES_DATA_B_01}).
+     * Tests {@link AirplaneDataRepository#findAllByOrderByAirplaneCodeAsc()}
+     * ({@code DEMODB_AIRPLANES_DATA_B_01}).
      */
     @Nested
     class FindAllByOrderByAirplaneCodeAsc_Test {
@@ -85,12 +87,13 @@ class AirplaneDataRepository_DataJpaTest
         }
 
         /**
-         * Saves three airplanes, and asserts that they are found, those very instances, by code, as the exercise
-         * sorts.
+         * Saves three airplanes, and asserts that they are found, those very instances, by code, as
+         * the exercise sorts.
          */
         @Test
         void __() {
-            final var saved = Stream.of(fixtures().airplaneData(), fixtures().airplaneData(), fixtures().airplaneData())
+            final var saved = Stream.of(fixtures().airplaneData(), fixtures().airplaneData(),
+                                        fixtures().airplaneData())
                     .sorted(Comparator.comparing(AirplaneData::getAirplaneCode))
                     .toList();
             final var found = repositoryInstance().findAllByOrderByAirplaneCodeAsc();
@@ -101,14 +104,15 @@ class AirplaneDataRepository_DataJpaTest
     }
 
     /**
-     * Tests {@link AirplaneDataRepository#selectHoursAtFullRange(Pageable)} ({@code DEMODB_AIRPLANES_DATA_I_02}).
+     * Tests {@link AirplaneDataRepository#selectHoursAtFullRange(Pageable)}
+     * ({@code DEMODB_AIRPLANES_DATA_I_02}).
      */
     @Nested
     class SelectHoursAtFullRange_Test {
 
         /**
-         * Saves airplanes flying ten, three and five hours at their full range, and asserts that they are selected
-         * whole, with their hours, the longest first, as the exercise sorts.
+         * Saves airplanes flying ten, three and five hours at their full range, and asserts that
+         * they are selected whole, with their hours, the longest first, as the exercise sorts.
          */
         @Test
         void __() {
@@ -129,8 +133,8 @@ class AirplaneDataRepository_DataJpaTest
         }
 
         /**
-         * Saves three airplanes, and asserts that pages of two split them two and one, three in all, which the count
-         * query says.
+         * Saves three airplanes, and asserts that pages of two split them two and one, three in
+         * all, which the count query says.
          */
         @Test
         void __Paged() {
@@ -147,7 +151,8 @@ class AirplaneDataRepository_DataJpaTest
 
         /**
          * Asserts that a {@code null} pageable is rejected before any query runs: the package is
-         * {@code @NullMarked}, so Spring Data checks the arguments, and throws {@link IllegalArgumentException}.
+         * {@code @NullMarked}, so Spring Data checks the arguments, and throws
+         * {@link IllegalArgumentException}.
          */
         @Test
         @SuppressWarnings({"DataFlowIssue", "NullAway"})

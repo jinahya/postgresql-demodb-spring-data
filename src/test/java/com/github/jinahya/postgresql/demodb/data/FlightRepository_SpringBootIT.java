@@ -17,19 +17,21 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 /**
- * Tests {@link FlightRepository} against the demonstration database, through {@link _Repository_SpringBootIT}.
+ * Tests {@link FlightRepository} against the demonstration database, through
+ * {@link _Repository_SpringBootIT}.
  * <p>
- * See that class for the context and the transactions. The tests here only read: the expected rows are the ones
- * upstream's {@code flights_exercises_0N_*.sql} show. The base's own tests, such as its {@code findById} round
- * trips, run here too. Needs the database of {@code application.yaml} up, with the demonstration database loaded;
- * see that file.
+ * See that class for the context and the transactions. The tests here only read: the expected rows
+ * are the ones upstream's {@code flights_exercises_0N_*.sql} show. The base's own tests, such as
+ * its {@code findById} round trips, run here too. Needs the database of {@code application.yaml}
+ * up, with the demonstration database loaded; see that file.
  *
  * @see FlightRepository_DataJpaTest
  */
 class FlightRepository_SpringBootIT
         extends _Repository_SpringBootIT<FlightRepository, Flight, Integer> {
 
-    private static final OffsetDateTime OCTOBER = OffsetDateTime.of(2025, 10, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+    private static final OffsetDateTime OCTOBER =
+            OffsetDateTime.of(2025, 10, 1, 0, 0, 0, 0, ZoneOffset.UTC);
 
     private static final OffsetDateTime NOVEMBER = OCTOBER.plusMonths(1L);
 
@@ -44,15 +46,17 @@ class FlightRepository_SpringBootIT
 
     /**
      * Tests
-     * {@link FlightRepository#findAllByRouteNoAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(String, OffsetDateTime, OffsetDateTime)}
-     * ({@code DEMODB_FLIGHTS_B_01}).
+     * {@link
+     * FlightRepository#findAllByRouteNoAndScheduledDepartureGreaterThanEqualAndScheduledDepartureLessThanOrderByScheduledDepartureAsc(String,
+     * OffsetDateTime, OffsetDateTime)} ({@code DEMODB_FLIGHTS_B_01}).
      */
     @Nested
     class FindAllByRouteNoAndScheduledDepartureBetween_Test {
 
         /**
-         * Asserts that the exercise's route, {@code PG0001}, and month, October 2025, find the twenty-six flights the
-         * exercise's expected output shows, the first ten by scheduled departure.
+         * Asserts that the exercise's route, {@code PG0001}, and month, October 2025, find the
+         * twenty-six flights the exercise's expected output shows, the first ten by scheduled
+         * departure.
          */
         @Test
         void __Exercise() {
@@ -69,8 +73,8 @@ class FlightRepository_SpringBootIT
         }
 
         /**
-         * Asserts that a route and October find flights of that route scheduled in October only, sorted by
-         * scheduled departure.
+         * Asserts that a route and October find flights of that route scheduled in October only,
+         * sorted by scheduled departure.
          *
          * @param routeNo the route number.
          */
@@ -84,7 +88,8 @@ class FlightRepository_SpringBootIT
                     .isNotEmpty()
                     .allSatisfy(f -> {
                         assertThat(f.getRouteNo()).isEqualTo(routeNo);
-                        assertThat(f.getScheduledDeparture()).isAfterOrEqualTo(OCTOBER).isBefore(NOVEMBER);
+                        assertThat(f.getScheduledDeparture()).isAfterOrEqualTo(OCTOBER)
+                                .isBefore(NOVEMBER);
                     })
                     .isSortedAccordingTo(Comparator.comparing(Flight::getScheduledDeparture));
         }
@@ -112,14 +117,15 @@ class FlightRepository_SpringBootIT
     }
 
     /**
-     * Tests {@link FlightRepository#selectFlightCountsByMonth(Pageable)} ({@code DEMODB_FLIGHTS_I_01}).
+     * Tests {@link FlightRepository#selectFlightCountsByMonth(Pageable)}
+     * ({@code DEMODB_FLIGHTS_I_01}).
      */
     @Nested
     class SelectFlightCountsByMonth_Test {
 
         /**
-         * Asserts that the four months of the sample data come with their counts, by month, as the exercise's
-         * expected output shows, four in all.
+         * Asserts that the four months of the sample data come with their counts, by month, as the
+         * exercise's expected output shows, four in all.
          */
         @Test
         void __Exercise() {
@@ -145,7 +151,8 @@ class FlightRepository_SpringBootIT
         }
 
         /**
-         * Asserts that pages of three walk the four months, as many in all as the count query says.
+         * Asserts that pages of three walk the four months, as many in all as the count query
+         * says.
          */
         @Test
         void __Paged() {

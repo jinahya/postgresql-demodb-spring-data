@@ -15,11 +15,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 /**
- * Tests {@link AirportDataRepository} in a JPA slice, over an embedded H2, through {@link _Repository_DataJpaTest}.
+ * Tests {@link AirportDataRepository} in a JPA slice, over an embedded H2, through
+ * {@link _Repository_DataJpaTest}.
  * <p>
- * See that class for how the slice is configured. Each test persists the airports it needs through the fixtures,
- * sets the time zones it is about, random and unique to the test, and the slice rolls them back when it ends, so a
- * test starts over an empty table and can count what it finds.
+ * See that class for how the slice is configured. Each test persists the airports it needs through
+ * the fixtures, sets the time zones it is about, random and unique to the test, and the slice rolls
+ * them back when it ends, so a test starts over an empty table and can count what it finds.
  *
  * @see AirportDataRepository_SpringBootIT
  */
@@ -65,8 +66,8 @@ class AirportDataRepository_DataJpaTest
     class FindById_Test {
 
         /**
-         * Saves a row through the fixtures, and asserts that finding it by its id returns that very instance, from
-         * the test's persistence context.
+         * Saves a row through the fixtures, and asserts that finding it by its id returns that very
+         * instance, from the test's persistence context.
          */
         @Test
         void _NotEmpty_Known() {
@@ -90,19 +91,21 @@ class AirportDataRepository_DataJpaTest
          */
         @Test
         void _Empty_Unknown() {
-            assertThat(repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(randomTimezone())).isEmpty();
+            assertThat(repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(
+                    randomTimezone())).isEmpty();
         }
 
         /**
-         * Saves three airports in a time zone, and one in another, and asserts that the time zone finds the three,
-         * those very instances, by code, as the exercise sorts.
+         * Saves three airports in a time zone, and one in another, and asserts that the time zone
+         * finds the three, those very instances, by code, as the exercise sorts.
          */
         @Test
         void __() {
             final var timezone = randomTimezone();
-            final var saved = Stream.of(saveAirport(timezone), saveAirport(timezone), saveAirport(timezone))
-                    .sorted(Comparator.comparing(AirportData::getAirportCode))
-                    .toList();
+            final var saved =
+                    Stream.of(saveAirport(timezone), saveAirport(timezone), saveAirport(timezone))
+                            .sorted(Comparator.comparing(AirportData::getAirportCode))
+                            .toList();
             final var other = saveAirport(randomTimezone());
             final var found = repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(timezone);
             assertThat(found)
@@ -114,12 +117,14 @@ class AirportDataRepository_DataJpaTest
 
         /**
          * Asserts that a {@code null} time zone is rejected before any query runs: the package is
-         * {@code @NullMarked}, so Spring Data checks the arguments, and throws {@link IllegalArgumentException}.
+         * {@code @NullMarked}, so Spring Data checks the arguments, and throws
+         * {@link IllegalArgumentException}.
          */
         @Test
         @SuppressWarnings({"DataFlowIssue", "NullAway"})
         void _IllegalArgumentException_NullTimezone() {
-            assertThatThrownBy(() -> repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(null))
+            assertThatThrownBy(
+                    () -> repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }
@@ -132,8 +137,8 @@ class AirportDataRepository_DataJpaTest
     class SelectAirportCountsByTimezone_Test {
 
         /**
-         * Saves three airports in one time zone and one in another, and asserts that the two zones are selected
-         * with their counts, the most first, as the exercise sorts.
+         * Saves three airports in one time zone and one in another, and asserts that the two zones
+         * are selected with their counts, the most first, as the exercise sorts.
          */
         @Test
         void __() {
@@ -150,18 +155,20 @@ class AirportDataRepository_DataJpaTest
         }
 
         /**
-         * Saves airports in three time zones, and asserts that pages of two split the zones two and one, three in
-         * all, which the count query says.
+         * Saves airports in three time zones, and asserts that pages of two split the zones two and
+         * one, three in all, which the count query says.
          */
         @Test
         void __Paged() {
             for (int i = 0; i < 3; i++) {
                 saveAirport(randomTimezone());
             }
-            final var page0 = repositoryInstance().selectAirportCountsByTimezone(PageRequest.of(0, 2));
+            final var page0 =
+                    repositoryInstance().selectAirportCountsByTimezone(PageRequest.of(0, 2));
             assertThat(page0.getContent()).hasSize(2);
             assertThat(page0.getTotalElements()).isEqualTo(3L);
-            final var page1 = repositoryInstance().selectAirportCountsByTimezone(page0.nextPageable());
+            final var page1 =
+                    repositoryInstance().selectAirportCountsByTimezone(page0.nextPageable());
             assertThat(page1.getContent()).hasSize(1);
             assertThat(page1.hasNext()).isFalse();
         }

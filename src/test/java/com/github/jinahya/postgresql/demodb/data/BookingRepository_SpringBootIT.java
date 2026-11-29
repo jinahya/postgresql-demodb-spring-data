@@ -18,12 +18,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 /**
- * Tests {@link BookingRepository} against the demonstration database, through {@link _Repository_SpringBootIT}.
+ * Tests {@link BookingRepository} against the demonstration database, through
+ * {@link _Repository_SpringBootIT}.
  * <p>
- * See that class for the context and the transactions. The tests here only read: the expected rows are the ones
- * upstream's {@code bookings_exercises_0N_*.sql} show. The base's own tests, such as its {@code findById} round
- * trips, run here too. Needs the database of {@code application.yaml} up, with the demonstration database loaded;
- * see that file.
+ * See that class for the context and the transactions. The tests here only read: the expected rows
+ * are the ones upstream's {@code bookings_exercises_0N_*.sql} show. The base's own tests, such as
+ * its {@code findById} round trips, run here too. Needs the database of {@code application.yaml}
+ * up, with the demonstration database loaded; see that file.
  *
  * @see BookingRepository_DataJpaTest
  */
@@ -33,7 +34,8 @@ class BookingRepository_SpringBootIT
     /**
      * The first minute of the data.
      */
-    private static final OffsetDateTime FIRST = OffsetDateTime.of(2025, 9, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+    private static final OffsetDateTime FIRST =
+            OffsetDateTime.of(2025, 9, 1, 0, 0, 0, 0, ZoneOffset.UTC);
 
     /**
      * Creates a new instance.
@@ -46,30 +48,34 @@ class BookingRepository_SpringBootIT
 
     /**
      * Tests
-     * {@link BookingRepository#findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(OffsetDateTime, OffsetDateTime)}
-     * ({@code DEMODB_BOOKINGS_B_01}).
+     * {@link
+     * BookingRepository#findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(OffsetDateTime,
+     * OffsetDateTime)} ({@code DEMODB_BOOKINGS_B_01}).
      */
     @Nested
     class FindAllByBookDateBetween_Test {
 
         /**
-         * Asserts that the exercise's minute, the first of the data, finds the seventeen bookings the exercise's
-         * expected output shows, the first ten by date.
+         * Asserts that the exercise's minute, the first of the data, finds the seventeen bookings
+         * the exercise's expected output shows, the first ten by date.
          */
         @Test
         void __Exercise() {
-            final var found = repositoryInstance().findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
-                    FIRST, FIRST.plusMinutes(1L));
+            final var found =
+                    repositoryInstance().findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
+                            FIRST, FIRST.plusMinutes(1L));
             assertThat(found).hasSize(17);
             assertThat(found.subList(0, 10))
                     .extracting(Booking::getBookRef)
-                    .containsExactly("6TAS39", "GGY5EU", "Y4KNLB", "MJUZ2D", "4O2NMP", "2EW1SQ", "KP3OIQ", "H40481",
+                    .containsExactly("6TAS39", "GGY5EU", "Y4KNLB", "MJUZ2D", "4O2NMP", "2EW1SQ",
+                                     "KP3OIQ", "H40481",
                                      "KOS1KJ", "NWE9DB");
             assertThat(found.getFirst().getTotalAmount()).isEqualByComparingTo("5000.00");
         }
 
         /**
-         * Asserts that a minute of the first day finds bookings made in that minute only, sorted by date.
+         * Asserts that a minute of the first day finds bookings made in that minute only, sorted by
+         * date.
          *
          * @param minute the minute of the first day.
          */
@@ -78,11 +84,13 @@ class BookingRepository_SpringBootIT
         void __(final int minute) {
             final var from = FIRST.plusMinutes(minute);
             final var to = from.plusMinutes(1L);
-            final var found = repositoryInstance().findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
-                    from, to);
+            final var found =
+                    repositoryInstance().findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
+                            from, to);
             assertThat(found)
                     .isNotEmpty()
-                    .allSatisfy(b -> assertThat(b.getBookDate()).isAfterOrEqualTo(from).isBefore(to))
+                    .allSatisfy(
+                            b -> assertThat(b.getBookDate()).isAfterOrEqualTo(from).isBefore(to))
                     .isSortedAccordingTo(Comparator.comparing(Booking::getBookDate));
         }
 
@@ -93,28 +101,32 @@ class BookingRepository_SpringBootIT
         @SuppressWarnings({"DataFlowIssue", "NullAway"})
         void _IllegalArgumentException_Null() {
             final var repository = repositoryInstance();
-            assertThatThrownBy(() -> repository.findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
-                    null, FIRST))
+            assertThatThrownBy(
+                    () -> repository.findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
+                            null, FIRST))
                     .isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> repository.findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
-                    FIRST, null))
+            assertThatThrownBy(
+                    () -> repository.findAllByBookDateGreaterThanEqualAndBookDateLessThanOrderByBookDateAsc(
+                            FIRST, null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }
 
     /**
-     * Tests {@link BookingRepository#selectBookingCountsAndTotalsByMonth(Pageable)} ({@code DEMODB_BOOKINGS_I_01}).
+     * Tests {@link BookingRepository#selectBookingCountsAndTotalsByMonth(Pageable)}
+     * ({@code DEMODB_BOOKINGS_I_01}).
      */
     @Nested
     class SelectBookingCountsAndTotalsByMonth_Test {
 
         /**
-         * Asserts that the three months of the sample data come with their counts and their totals, by month, as
-         * the exercise's expected output shows, three in all.
+         * Asserts that the three months of the sample data come with their counts and their totals,
+         * by month, as the exercise's expected output shows, three in all.
          */
         @Test
         void __Exercise() {
-            final var page = repositoryInstance().selectBookingCountsAndTotalsByMonth(Pageable.unpaged());
+            final var page =
+                    repositoryInstance().selectBookingCountsAndTotalsByMonth(Pageable.unpaged());
             assertThat(page.getContent())
                     .extracting(intColumn("year"), intColumn("month"), longColumn("bookings"))
                     .containsExactly(
@@ -135,7 +147,8 @@ class BookingRepository_SpringBootIT
          */
         @Test
         void __() {
-            final var page = repositoryInstance().selectBookingCountsAndTotalsByMonth(Pageable.unpaged());
+            final var page =
+                    repositoryInstance().selectBookingCountsAndTotalsByMonth(Pageable.unpaged());
             assertThat(page.getContent().stream().mapToLong(longColumn("bookings")::apply).sum())
                     .isEqualTo(repositoryInstance().count());
         }
@@ -145,10 +158,12 @@ class BookingRepository_SpringBootIT
          */
         @Test
         void __Paged() {
-            final var page0 = repositoryInstance().selectBookingCountsAndTotalsByMonth(PageRequest.of(0, 2));
+            final var page0 =
+                    repositoryInstance().selectBookingCountsAndTotalsByMonth(PageRequest.of(0, 2));
             assertThat(page0.getContent()).hasSize(2);
             assertThat(page0.getTotalElements()).isEqualTo(3L);
-            final var page1 = repositoryInstance().selectBookingCountsAndTotalsByMonth(page0.nextPageable());
+            final var page1 =
+                    repositoryInstance().selectBookingCountsAndTotalsByMonth(page0.nextPageable());
             assertThat(page1.getContent())
                     .extracting(intColumn("year"), intColumn("month"))
                     .containsExactly(tuple(2025, 11));
