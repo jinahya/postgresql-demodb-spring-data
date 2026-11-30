@@ -72,7 +72,7 @@ class AirportDataRepository_SpringBootIT
             final var found = repositoryInstance().findAllByTimezoneOrderByAirportCodeAsc(ZoneId.of(timezone));
             assertThat(found)
                     .isNotEmpty()
-                    .allSatisfy(a -> assertThat(a.getTimezone()).isEqualTo(timezone))
+                    .allSatisfy(a -> assertThat(a.getTimezone()).isEqualTo(ZoneId.of(timezone)))
                     .isSortedAccordingTo(Comparator.comparing(AirportData::getAirportCode));
         }
 

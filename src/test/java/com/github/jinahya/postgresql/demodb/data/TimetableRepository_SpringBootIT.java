@@ -10,6 +10,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Comparator;
 
+import static com.github.jinahya.postgresql.demodb.persistence.mapped.MappedFlight.FlightStatus.ON_TIME;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
@@ -68,11 +69,11 @@ class TimetableRepository_SpringBootIT
                                 t -> t.getScheduledDepartureLocal().toString(),
                                 Timetable::getStatus)
                     .containsExactly(
-                            tuple(11120, "PG0012", "UFA", "2025-12-01T13:55", "On Time"),
-                            tuple(11121, "PG0034", "SVX", "2025-12-01T14:05", "On Time"),
-                            tuple(11132, "PG0177", "AER", "2025-12-01T15:05", "On Time"),
-                            tuple(11211, "PG0018", "KZN", "2025-12-02T02:05", "On Time"),
-                            tuple(11216, "PG0106", "LED", "2025-12-02T02:40", "On Time"));
+                            tuple(11120, "PG0012", "UFA", "2025-12-01T13:55", ON_TIME),
+                            tuple(11121, "PG0034", "SVX", "2025-12-01T14:05", ON_TIME),
+                            tuple(11132, "PG0177", "AER", "2025-12-01T15:05", ON_TIME),
+                            tuple(11211, "PG0018", "KZN", "2025-12-02T02:05", ON_TIME),
+                            tuple(11216, "PG0106", "LED", "2025-12-02T02:40", ON_TIME));
         }
 
         /**

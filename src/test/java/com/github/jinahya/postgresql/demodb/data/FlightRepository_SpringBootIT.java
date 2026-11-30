@@ -1,6 +1,7 @@
 package com.github.jinahya.postgresql.demodb.data;
 
 import com.github.jinahya.postgresql.demodb.persistence.Flight;
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedFlight;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -68,8 +69,10 @@ class FlightRepository_SpringBootIT
                     .extracting(Flight::getFlightId)
                     .containsExactly(56, 420, 595, 786, 962, 1145, 1319, 1682, 1858, 2049);
             assertThat(found.getFirst().getScheduledDeparture())
-                    .isEqualTo(OffsetDateTime.of(2025, 10, 1, 8, 55, 0, 0, ZoneOffset.UTC));
-            assertThat(found).allSatisfy(f -> assertThat(f.getStatus()).isEqualTo("Arrived"));
+                    .isEqualTo(OffsetDateTime.of(2025, 10, 1, 8, 55, 0, 0, ZoneOffset.UTC)
+                                       .toInstant());
+            assertThat(found).allSatisfy(
+                    f -> assertThat(f.getStatus()).isEqualTo(MappedFlight.FlightStatus.ARRIVED));
         }
 
         /**

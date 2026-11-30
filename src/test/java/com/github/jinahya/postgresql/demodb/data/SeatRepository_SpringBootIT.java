@@ -103,7 +103,8 @@ class SeatRepository_SpringBootIT
                     .isNotEmpty()
                     .allSatisfy(s -> {
                         assertThat(s.getAirplaneCode()).isEqualTo("32N");
-                        assertThat(s.getFareConditions()).isEqualTo(fareConditions);
+                        assertThat(s.getFareConditions()).isEqualTo(
+                                MappedSeat.FareConditions.valueOfColumnValue(fareConditions));
                     })
                     .isSortedAccordingTo(Comparator.comparing(Seat::getSeatNo));
         }

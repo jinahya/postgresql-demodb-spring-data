@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import java.time.ZoneId;
 import java.util.Comparator;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -67,7 +68,7 @@ class AirportRepository_SpringBootIT
                             tuple("BVG", "Berlevåg", "Berlevåg"),
                             tuple("DLD", "Dagali", "Geilo"));
             assertThat(found.subList(0, 10)).allSatisfy(
-                    a -> assertThat(a.getTimezone()).isEqualTo("Europe/Oslo"));
+                    a -> assertThat(a.getTimezone()).isEqualTo(ZoneId.of("Europe/Oslo")));
         }
 
         /**

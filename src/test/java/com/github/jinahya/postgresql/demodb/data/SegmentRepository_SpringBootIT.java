@@ -58,7 +58,7 @@ class SegmentRepository_SpringBootIT
                     repositoryInstance().findAllByIdTicketNoOrderByIdFlightIdAsc("0005432000000");
             assertThat(found)
                     .extracting(Segment::getFlightId, Segment::getFareConditions)
-                    .containsExactly(tuple(108, "Economy"));
+                    .containsExactly(tuple(108, MappedSeat.FareConditions.ECONOMY));
             assertThat(found.getFirst().getPrice()).isEqualByComparingTo("3250.00");
         }
 
